@@ -7,7 +7,7 @@ import { STREETS } from './narromine-layout.js';
 // The current follows the real channel downstream, fastest mid-channel and still at the banks, sized from
 // the real flow at the Narromine gauge (BOM 421006) on R.gauge.time. A moored aluminium dinghy with an
 // outboard sits at the bank nearest a mapped street; board it with E/✋ and steer with the movement keys.
-const WATER_Y = 0.06, MID_DEPTH = 2.5, SWIM_EYE = 0.42;
+const WATER_Y = 0.06, MID_DEPTH = 2.5, SWIM_EYE = 0.42, BANK_W = 12, BANK_H = 0.9;
 
 const ring = R.outers[0] || [];
 const holes = R.holes || [];
@@ -82,21 +82,80 @@ function rippleTexture() {
 }
 
 function dinghy() {
+  // A 4.2 m aluminium "tinny": flat-bottomed hull with flared sides and a pointed bow, riveted bench seats,
+  // gunwale rails, a 15 hp outboard with cowling and tiller, and a white navigation light.
   const g = new THREE.Group();
-  const alloy = new THREE.MeshStandardMaterial({ color: 0xb8bec4, metalness: 0.6, roughness: 0.45 });
-  const green = new THREE.MeshStandardMaterial({ color: 0x2f5e3a, roughness: 0.6 });
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.85, -2.0); shape.lineTo(0.85, -2.0); shape.lineTo(0.85, 1.2); shape.quadraticCurveTo(0.7, 2.1, 0, 2.3);
-  shape.quadraticCurveTo(-0.7, 2.1, -0.85, 1.2); shape.closePath();
-  const hull = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 0.55, bevelEnabled: false }), alloy);
-  hull.rotation.x = Math.PI / 2; hull.position.y = 0.55; g.add(hull);
-  const floor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.05, 3.6), new THREE.MeshStandardMaterial({ color: 0x6b6f72 }));
-  floor.position.set(0, 0.12, 0.1); g.add(floor);
-  for (const z of [-0.9, 0.6]) { const s = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.3), alloy); s.position.set(0, 0.42, z); g.add(s); }
-  const motor = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.55, 0.42), green); motor.position.set(0, 0.6, -2.15); g.add(motor);
-  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.6, 0.14), new THREE.MeshStandardMaterial({ color: 0x222222 })); leg.position.set(0, 0.05, -2.2); g.add(leg);
+  const alloy = new THREE.MeshStandardMaterial({ color: 0xc4cad0, metalness: 0.65, roughness: 0.38, side: THREE.DoubleSide });
+  const paint = new THREE.MeshStandardMaterial({ color: 0x24486b, metalness: 0.3, roughness: 0.5, side: THREE.DoubleSide });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x1d1f21, roughness: 0.6 });
+  // Hull: cross-sections from stern (z -2.1) to bow (z +2.1); bottom narrower than gunwales; bow rises and closes.
+  const secs = [];
+  for (let i = 0; i <= 12; i++) {
+    const t = i / 12, z = -2.1 + 4.2 * t, bow = Math.max(0, (t - 0.62) / 0.38);
+    const top = 0.88 * (1 - bow * bow * 0.98), bot = 0.62 * (1 - Math.min(1, bow * 1.25));
+    const keel = 0.02 + bow * bow * 0.32, gun = 0.62 + bow * 0.12;
+    secs.push([[-top, gun, z], [-bot, keel, z], [bot, keel, z], [top, gun, z]]);
+  }
+  const verts = [], idx = [];
+  secs.forEach((sec) => sec.forEach((v) => verts.push(...v)));
+  for (let i = 0; i < secs.length - 1; i++) for (let k = 0; k < 3; k++) {
+    const a = i * 4 + k, b = a + 1, c = a + 4, d = a + 5; idx.push(a, c, b, b, c, d);
+  }
+  idx.push(0, 1, 2, 0, 2, 3);                                       // transom
+  const hullGeo = new THREE.BufferGeometry();
+  hullGeo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3)); hullGeo.setIndex(idx); hullGeo.computeVertexNormals();
+  g.add(new THREE.Mesh(hullGeo, alloy));
+  const stripe = new THREE.Mesh(hullGeo, paint); stripe.scale.set(1.004, 0.35, 1.002); stripe.position.y = 0.4; g.add(stripe);
+  for (const side of [-1, 1]) {                                     // gunwale rails
+    const pts = secs.map((sec) => new THREE.Vector3(...sec[side < 0 ? 0 : 3]));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.035, 5), alloy));
+  }
+  for (const z of [-1.35, -0.1, 1.05]) {                            // bench seats
+    const w = z > 0.9 ? 1.25 : 1.6;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.32), alloy); seat.position.set(0, 0.42, z); g.add(seat);
+  }
+  const cowl = new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.28, 4, 8), dark); cowl.position.set(0, 0.95, -2.22); g.add(cowl);
+  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.85, 0.16), dark); shaft.position.set(0, 0.35, -2.25); g.add(shaft);
+  const fin = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.2, 0.32), dark); fin.position.set(0, -0.06, -2.25); g.add(fin);
+  const tiller = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.7, 6), dark);
+  tiller.rotation.x = Math.PI / 2.3; tiller.position.set(0, 0.88, -1.9); g.add(tiller);
+  const light = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4cc, emissiveIntensity: 0.8 }));
+  light.position.set(0, 0.95, 2.05); g.add(light);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.3, 4), dark); pole.position.set(0, 0.8, 2.05); g.add(pole);
   g.traverse((o) => { o.castShadow = true; });
   return g;
+}
+
+// Splash and foam particles: short-lived sprites that rise, spread and fade (white spray, flat foam).
+function particles(parent) {
+  const N = 400, pos = new Float32Array(N * 3), vel = new Float32Array(N * 3), life = new Float32Array(N), size = new Float32Array(N);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('size', new THREE.BufferAttribute(size, 1));
+  const mat = new THREE.PointsMaterial({ color: 0xf2f5f0, size: 0.18, transparent: true, opacity: 0.85, depthWrite: false });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; parent.add(pts);
+  let next = 0;
+  for (let i = 0; i < N; i++) pos[i * 3 + 1] = -100;
+  return {
+    emit(x, z, n, up = 2, spread = 1.2) {
+      for (let k = 0; k < n; k++) {
+        const i = next; next = (next + 1) % N;
+        pos[i * 3] = x + (Math.random() - 0.5) * 0.4; pos[i * 3 + 1] = WATER_Y + 0.05; pos[i * 3 + 2] = z + (Math.random() - 0.5) * 0.4;
+        vel[i * 3] = (Math.random() - 0.5) * spread; vel[i * 3 + 1] = up * (0.4 + Math.random()); vel[i * 3 + 2] = (Math.random() - 0.5) * spread;
+        life[i] = 0.6 + Math.random() * 0.6;
+      }
+    },
+    update(dt) {
+      for (let i = 0; i < N; i++) {
+        if (life[i] <= 0) continue;
+        life[i] -= dt;
+        vel[i * 3 + 1] -= 9.8 * dt;
+        pos[i * 3] += vel[i * 3] * dt; pos[i * 3 + 2] += vel[i * 3 + 2] * dt;
+        pos[i * 3 + 1] = Math.max(WATER_Y + 0.02, pos[i * 3 + 1] + vel[i * 3 + 1] * dt);
+        if (life[i] <= 0) pos[i * 3 + 1] = -100;
+      }
+      geo.attributes.position.needsUpdate = true;
+    },
+  };
 }
 
 export function createMacquarieRiver(parent) {
@@ -113,10 +172,29 @@ export function createMacquarieRiver(parent) {
     transparent: true, opacity: 0.9 }));
   water.rotation.x = -Math.PI / 2; water.position.y = WATER_Y; water.receiveShadow = true; water.name = 'macquarie-water';
   group.add(water);
-  // Muddy bank edge, then river red gums along the bank (the Macquarie's signature tree).
-  const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(ring.map(([x, z]) => new THREE.Vector3(x, WATER_Y + 0.01, z))),
-    new THREE.LineBasicMaterial({ color: 0x7a5a3a }));
-  group.add(edge);
+  // Raised banks: the channel sits below its banks. A strip runs from just under the waterline (wet mud) up to
+  // BANK_H at BANK_W metres inland (dry grass), so the river reads as cut into the plain. Walking onto it lifts you.
+  {
+    const v = [], col = [], idx = [], mud = new THREE.Color(0x5a4630), dry = new THREE.Color(0x8b8a5c);
+    const n = ring.length;
+    const outward = ring.map((p, i) => {
+      const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n];
+      let nx = -(b[1] - a[1]), nz = b[0] - a[0]; const L = Math.hypot(nx, nz) || 1; nx /= L; nz /= L;
+      return inRiver(p[0] + nx * 2, p[1] + nz * 2) ? [-nx, -nz] : [nx, nz];
+    });
+    ring.forEach((p, i) => {
+      const [ox, oz] = outward[i];
+      v.push(p[0] - ox * 0.6, WATER_Y - 0.08, p[1] - oz * 0.6, p[0] + ox * BANK_W, BANK_H, p[1] + oz * BANK_W);
+      col.push(mud.r, mud.g, mud.b, dry.r, dry.g, dry.b);
+    });
+    for (let i = 0; i < n; i++) { const a = i * 2, b = ((i + 1) % n) * 2; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); bg.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    bg.setIndex(idx); bg.computeVertexNormals();
+    const banks = new THREE.Mesh(bg, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }));
+    banks.receiveShadow = true; banks.name = 'macquarie-banks'; group.add(banks);
+  }
+  // River red gums along the top of the bank (the Macquarie's signature tree).
   const trunkGeo = new THREE.CylinderGeometry(0.35, 0.6, 9, 6), crownGeo = new THREE.SphereGeometry(4.5, 7, 5);
   const trunkMat = new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.9 });   // pale red-gum bark
   const crownMat = new THREE.MeshStandardMaterial({ color: 0x5c6e48, roughness: 1 });
@@ -128,7 +206,7 @@ export function createMacquarieRiver(parent) {
       // Step 6 m outward (away from water) so trunks stand on the bank, not in the channel.
       const nx = -(b[1] - a[1]) / L, nz = (b[0] - a[0]) / L;
       const o = inRiver(x + nx * 6, z + nz * 6) ? -1 : 1;
-      spots.push([x + nx * 6 * o, z + nz * 6 * o]);
+      spots.push([x + nx * (BANK_W + 3) * o, z + nz * (BANK_W + 3) * o]);
     }
     run = (run + L) % 35;
   }
@@ -136,8 +214,8 @@ export function createMacquarieRiver(parent) {
   const m = new THREE.Matrix4();
   spots.forEach(([x, z], i) => {
     const s = 0.8 + ((i * 37) % 10) / 20;
-    m.makeScale(s, s, s).setPosition(x, 4.5 * s, z); trunks.setMatrixAt(i, m);
-    m.makeScale(s * 1.3, s * 0.8, s * 1.3).setPosition(x, 9.5 * s, z); crowns.setMatrixAt(i, m);
+    m.makeScale(s, s, s).setPosition(x, 4.5 * s + BANK_H * 0.5, z); trunks.setMatrixAt(i, m);
+    m.makeScale(s * 1.3, s * 0.8, s * 1.3).setPosition(x, 9.5 * s + BANK_H * 0.5, z); crowns.setMatrixAt(i, m);
   });
   trunks.castShadow = crowns.castShadow = true;
   group.add(trunks, crowns);
@@ -151,11 +229,14 @@ export function createMacquarieRiver(parent) {
   const inward = Math.atan2(c0[0] - ramp[0], c0[1] - ramp[1]);
   const boat = { x: ramp[0] + Math.sin(inward) * 5, z: ramp[1] + Math.cos(inward) * 5, yaw: inward, speed: 0, mesh: dinghy() };
   group.add(boat.mesh);
+  const fx = particles(group);
   parent.add(group);
+  let strokeT = 0, wakeT = 0;
 
   let swimming = false, savedSpeed = null, hinted = false, t = 0;
   const api = {
-    group, inRiver, riverAt, boat, rampDistance: Math.round(rampD), boating: false,
+    group, inRiver, riverAt, boat, inWater: false,
+    nearness: (p) => (Math.abs(p.x - (bbox.x0 + bbox.x1) / 2) > (bbox.x1 - bbox.x0) / 2 + 80 ? 0 : Math.max(0, 1 - distToRing(p.x, p.z) / 60)), rampDistance: Math.round(rampD), boating: false,
     get swimming() { return swimming; },
     nearBoat: (p) => !api.boating && Math.hypot(p.x - boat.x, p.z - boat.z) < 4.5,
     board(player) {
@@ -179,7 +260,14 @@ export function createMacquarieRiver(parent) {
       boat.yaw += steer * dt * (0.25 + Math.min(1, Math.abs(boat.speed) / 4)) * Math.sign(boat.speed || 1);
       const cur = riverAt(boat.x, boat.z) || { vx: 0, vz: 0 };
       const nx = boat.x + (Math.sin(boat.yaw) * boat.speed + cur.vx) * dt, nz = boat.z + (Math.cos(boat.yaw) * boat.speed + cur.vz) * dt;
-      if (inRiver(nx, nz) && distToRing(nx, nz) > 1.2) { boat.x = nx; boat.z = nz; } else boat.speed *= -0.2;   // bump the bank
+      if (inRiver(nx, nz) && distToRing(nx, nz) > 1.2) { boat.x = nx; boat.z = nz; }
+      else { if (Math.abs(boat.speed) > 1.5) fx.emit(boat.x + Math.sin(boat.yaw) * 2, boat.z + Math.cos(boat.yaw) * 2, 18, 2.5); boat.speed *= -0.2; }   // bump the bank
+      const sp = Math.abs(boat.speed);
+      if (sp > 2.5) {                                            // bow spray and a foam wake behind the motor
+        fx.emit(boat.x + Math.sin(boat.yaw) * 1.9, boat.z + Math.cos(boat.yaw) * 1.9, Math.ceil(sp / 3), 0.6 + sp * 0.15, 1.6);
+        if ((wakeT -= dt) <= 0) { wakeT = 0.05; fx.emit(boat.x - Math.sin(boat.yaw) * 2.3, boat.z - Math.cos(boat.yaw) * 2.3, 3, 0.4, 2.2); }
+      }
+      fx.update(dt);
       api.place();
       player.pos.set(boat.x, 0, boat.z); player.yaw = boat.yaw + Math.PI; player.pitch = 0;
       const back = 7, hx = Math.sin(boat.yaw), hz = Math.cos(boat.yaw);
@@ -193,7 +281,7 @@ export function createMacquarieRiver(parent) {
     },
     // Called after the normal walking update. Returns a one-off status message, if any.
     afterPlayer(dt, player) {
-      tex.offset.x -= dt * 0.01; api.place();
+      tex.offset.x -= dt * 0.01; api.place(); fx.update(dt);
       if (api.boating) return null;
       const here = player.y < 0.3 ? riverAt(player.pos.x, player.pos.z) : null;
       if (here) {
@@ -205,20 +293,29 @@ export function createMacquarieRiver(parent) {
         player.speedFactor = wading ? 0.6 - here.depth * 0.2 : 0.3;
         player.pos.x += here.vx * dt; player.pos.z += here.vz * dt;
         const was = swimming; swimming = !wading;
+        if (!api.inWater) fx.emit(player.pos.x, player.pos.z, 30, 2.8, 2.2);          // entering the water
+        api.inWater = true;
+        const moving = Math.hypot(player.vel.x, player.vel.y);
+        if (moving > 0.3 && (strokeT -= dt) <= 0) { strokeT = swimming ? 0.55 : 0.45; fx.emit(player.pos.x + Math.sin(-player.yaw) * 0.6, player.pos.z - Math.cos(player.yaw) * 0.6, swimming ? 8 : 4, swimming ? 1.5 : 0.9); }
         if (swimming && !was) return `Swimming in the Macquarie · current about ${here.speed.toFixed(2)} m/s downstream`;
         return null;
       }
       const msg = swimming ? 'Out of the water.' : null;
+      api.inWater = false;
       restore(player);
+      // Standing on a bank: rise with its slope (0 at BANK_W inland, BANK_H at the top, falling to the waterline).
+      const d = distToRing(player.pos.x, player.pos.z);
+      if (d < BANK_W && player.y < 0.3 && inBankBox(player.pos.x, player.pos.z)) player.baseHeight = Math.max(player.baseHeight, BANK_H * (d / BANK_W));
       if (!hinted && api.nearBoat(player.pos)) { hinted = true; return 'A dinghy is moored here. Press E or tap ✋ to take it out.'; }
       if (hinted && !api.nearBoat(player.pos)) hinted = false;
       return msg;
     },
   };
+  function inBankBox(x, z) { return x > bbox.x0 - BANK_W && x < bbox.x1 + BANK_W && z > bbox.z0 - BANK_W && z < bbox.z1 + BANK_W; }
   function restore(player) {
     swimming = false;
     if (savedSpeed !== null) { player.speedFactor = savedSpeed; savedSpeed = null; }
-    if (player.baseHeight < 0) player.baseHeight = Math.min(0, player.baseHeight * 0.85 + 0.0) > -0.02 ? 0 : player.baseHeight * 0.85;
+    if (player.baseHeight !== 0 && player.baseHeight > -3 && player.baseHeight < BANK_H + 0.01) player.baseHeight = Math.abs(player.baseHeight) < 0.02 ? 0 : player.baseHeight * 0.85;
   }
   return api;
 }

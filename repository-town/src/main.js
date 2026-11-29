@@ -2119,7 +2119,7 @@ async function start() {
         vehicle:mode==='town'?driving.activeVehicle():null, sheepDistance:animalDistance('sheep'), cowDistance:animalDistance('dairy'),
         crossingDistance:crossings, crossingWalk:crossingState(life.minute).pedestrians==='walk',
         truck: mode === 'town' ? truck : Infinity, indoors: mode === 'house', room: inside?.place?.id || (inside ? 'house' : ''), weather: life.civic.weather,
-        water: Math.max(0, wxyz), surface: mode === 'house' ? roomFloor(inside?.place?.id || 'house') : surfaceAt(player.pos.x, player.pos.z),
+        water: Math.max(0, wxyz, mode === 'town' ? river.nearness(player.pos) : 0), inWater: mode === 'town' && river.inWater, surface: mode === 'house' ? roomFloor(inside?.place?.id || 'house') : surfaceAt(player.pos.x, player.pos.z),
         stepPhase: player.bob, moving: movedDist > 0.015&&!driving.driving, running: movedDist > dt * 5.2&&!driving.driving,
         crouching: player.eye < 1.3, airborne: player.y > 0, hour: life.minute / 60, dayNumber: life.day });
     }
