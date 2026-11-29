@@ -9,6 +9,9 @@ param(
     [int]$ProdPort = 8080,
     [int]$StagingPort = 8081,
     [int[]]$Seeds = @(42, 43, 44),
+    [string]$ExpectedSha256 = '',
+    [string]$ExpectedBaseSha256 = '',
+    [string]$ManifestPath = '',
     [switch]$SkipGate
 )
 $ErrorActionPreference = 'Stop'
@@ -46,6 +49,28 @@ if (-not (Test-Path -LiteralPath $CandidateLora)) { throw "candidate not found: 
 
 $candHash = (Get-FileHash -LiteralPath $CandidateLora -Algorithm SHA256).Hash
 $baseHash = (Get-FileHash -LiteralPath $BaseModel -Algorithm SHA256).Hash
+
+# Hash enforcement: a trusted manifest, an explicit expectation, or both. Fail before staging so a
+# swapped artefact can never reach a GPU process.
+if ($ManifestPath) {
+    if (-not (Test-Path -LiteralPath $ManifestPath)) { throw "manifest not found: $ManifestPath" }
+    $man = Get-Content -LiteralPath $ManifestPath -Raw | ConvertFrom-Json
+    if ($man.base_sha256) { $ExpectedBaseSha256 = $man.base_sha256 }
+    if ($man.adapter_sha256) { $ExpectedSha256 = $man.adapter_sha256 }
+}
+if ($ExpectedBaseSha256 -and $baseHash -ne $ExpectedBaseSha256.ToUpper()) {
+    "BLOCKED: base hash mismatch"
+    "  expected $($ExpectedBaseSha256.ToUpper())"
+    "  actual   $baseHash"
+    exit 2
+}
+if ($ExpectedSha256 -and $candHash -ne $ExpectedSha256.ToUpper()) {
+    "BLOCKED: candidate hash mismatch"
+    "  expected $($ExpectedSha256.ToUpper())"
+    "  actual   $candHash"
+    exit 2
+}
+"hash check: OK"
 "candidate : $CandidateLora"
 "sha256    : $candHash"
 "base      : $BaseModel"
