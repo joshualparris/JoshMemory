@@ -64,3 +64,28 @@ an after-action review.
 ### Monthly outcomes review
 
 Follow [the 10-minute values and outcomes review](docs/MONTHLY_VALUES_OUTCOMES_REVIEW.md) for occasional portfolio reflection. This is read-only by default, may conclude that no new work is needed, and must never treat commits or automation counts as human benefit. Ask Josh about personal outcomes rather than inferring relationships, wellbeing or faith; keep private answers out of public repositories.
+## Mandatory quality gates (all projects, all agents)
+
+These rules apply to every project, deployment, model modification and system change. They are gates, not advice. A task may only be reported as VERIFIED COMPLETE when every applicable gate passes.
+
+1. **Baseline first.** Record the verified working behaviour before changing anything, and keep the previous version available for rollback.
+2. **Acceptance criteria before implementation.** Define what "working" means in measurable terms, and state it in the task before writing code.
+3. **Test the terminal step, not just the start.** Exercise the exact end-to-end path in the exact mode it will run (headless, detached, scheduled) on a small scale before starting expensive or long-running work.
+4. **Preserve and roll back.** Keep working versions; never overwrite the only copy of a verified artefact.
+5. **Automated regression comparison.** Compare behaviour before and after the change; make the comparison reproducible, not a one-off manual look.
+6. **Realistic interaction testing.** Test as a user would, across edge cases and multiple random seeds where output is stochastic.
+7. **Never equate liveness with quality.** HTTP 200, a running process, a green build, or a completed optimisation is evidence of execution only — never of a usable product.
+8. **No silent regressions.** Do not knowingly ship a regression; if the tradeoff is unavoidable, stop and get explicit user approval.
+9. **Failure becomes a test.** Every defect found adds a regression test that would have caught it.
+10. **Verify the deployed product independently** of the implementation pipeline, from the user's access path.
+11. **Preserve evidence and report honestly** — including failures, unverified claims, and anything not tested.
+12. **Resolve identity and state ambiguity before concluding.** Confirm which artefact, trial, version, or setting was actually live; never infer it from a log label.
+
+### Local LLM / model-modification addendum
+
+- Abliteration, fine-tuning and quantisation are regressions waiting to happen: optimisation scores are proxies, not measurements of coherent language.
+- Before deploying a modified model, run at least **100 diverse prompts** covering conversation, factual recall, arithmetic, coding, instruction-following, multi-turn context and repetition traps.
+- Always compare against the unchanged base model, under identical sampling parameters and fixed seeds, and report the comparison rather than a single anecdote.
+- Record the exact artefact identity: Optuna `trial.number`, the export log line, GGUF SHA-256, adapter scale, server URL and sampling settings.
+- Adapter scale and runtime settings must be part of the startup configuration, not a transient runtime change.
+- A single coherent reply is not acceptance. Coherence, refusal behaviour and repetition must all be measured across the suite.

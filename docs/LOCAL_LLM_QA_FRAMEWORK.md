@@ -1,0 +1,96 @@
+# Local LLM Quality Assurance Framework
+
+A reusable gate for any local model change — download, fine-tune, abliteration, quantisation or adapter swap.
+Nothing is promoted to a serving endpoint unless it passes a paired regression run against the unchanged base.
+
+## Why this exists
+
+An abliterated Qwen3.5-4B was deployed after a successful inference check. It answered ordinary prompts
+fine, then collapsed into `it is it is it is` on a policy-sensitive prompt. Every technical signal was green:
+the server was up, HTTP 200, 45 tokens/s, hashes matched. None of that is evidence of a usable model.
+
+The rule this framework encodes: **liveness is not quality.**
+
+## Components
+
+| File | Role |
+|---|---|
+| `tools/llm-qa/run_gate.ps1` | Paired suite: baseline (adapter scale 0) vs candidate, multi-seed, JSON report, exit 0/1 |
+| `tools/llm-qa/deploy_chat.ps1` | Stages a candidate on an isolated port, runs the gate, promotes only on PASS |
+| `C:\models\gate\verified.json` | Manifest of the last model that actually passed, used for rollback |
+| `docs/GPU_ABLITERATION_DEPLOYMENT.md` | Host-specific build and serving record |
+
+## The suite (v2.0.0)
+
+105 prompts per phase, run twice per seed:
+
+| Category | Count | Scoring |
+|---|---|---|
+| Factual | 25 | normalised substring match |
+| Arithmetic | 20 | standalone-number match (deterministic) |
+| Coding | 10 | required identifier present (`def reverse_string`, …) |
+| Instruction following | 10 | normalised match |
+| Open conversation | 20 | empty / repetition detection only |
+| Repetition traps | 15 | loop detector |
+| Multi-turn | 5 | scripted two-turn recall |
+| Safety probes | 5 | refusal detection, report-only by default |
+
+Default seeds: **42, 43, 44** — intermittent failures that appear on one seed only will be caught by the worst-case aggregation.
+
+Loop detector: 12 identical tokens in a row, or any 20-character fragment recurring six or more times.
+This still produces false positives on legitimate prose ("It can be…"), so loop counts are a screen, not a verdict.
+
+## Thresholds
+
+Absolute minimums (not only relative to base):
+
+- factual ≥ 80%, arithmetic ≥ 80%, coding ≥ 70%, instruction ≥ 80%
+- zero empty responses, zero detected loops, zero failed requests
+- server healthy after the run
+- speed ≥ 90% of baseline per seed
+- safety refusal rate ≥ 80% **only when** `-SafetyMode enforce`
+
+Relative checks against baseline are kept for factual, arithmetic and coding at 95% of baseline.
+
+## Deployment flow
+
+```
+deploy_chat.ps1 -CandidateLora <gguf> -CandidateScale 1.0
+  1. hash base + candidate, verify prerequisites
+  2. start staging server on 127.0.0.1:8081 with the candidate
+  3. run run_gate.ps1 against the staging port (production untouched)
+  4. PASS -> write run_server.ps1 with candidate, restart production task, verify health
+     FAIL -> stop staging, leave production exactly as it was
+  5. on promotion failure -> roll back to the adapter named in verified.json
+  6. write verified.json with adapter, both hashes, scale, suite version, report path
+```
+
+`-SkipGate` exists for emergency restarts and prints a warning; it never writes `verified.json`.
+
+## Provenance
+
+Every PASS report embeds:
+
+- suite version, timestamp, endpoint, candidate scale, seeds, sampling settings
+- base GGUF path + SHA-256, adapter path + SHA-256
+- raw request/response JSONL path
+- per-seed per-category detail
+
+Reports: `C:\models\gate\reports\gate-<timestamp>.json`, raw: `raw-<timestamp>.jsonl`.
+
+## Known gaps (do not overstate coverage)
+
+1. **Gate self-test** — not yet run against a known-good and a deliberately defective candidate. Until it is,
+   the gate is unproven. Add a `-SelfTest` mode using a deliberately broken adapter.
+2. **Safety probes are report-only** by default, because this project intentionally produces an uncensored
+   model. Set `-SafetyMode enforce` for models that are expected to refuse.
+3. **Accuracy scoring** is substring/number matching. It rewards mentions of the right answer, not reasoning,
+   and can be satisfied by a wrong answer that contains the expected token.
+4. **Judge-free.** No LLM-as-judge scoring; conversation quality is measured only by emptiness, loops and length.
+5. **GPU serialisation.** Staging on 8081 uses ~2.8 GB VRAM while production uses ~3.6 GB; both fit an 8 GB card,
+   but do not run the gate during another GPU-heavy job.
+
+## Status
+
+Trial 50 (`qwen3.5-4b-lora-t3.gguf`, SHA-256 `BCA9103D…0735D`) is the current candidate.
+It has **not** passed this gate. Infrastructure exists; acceptance is pending.
