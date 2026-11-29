@@ -78,19 +78,44 @@ Every PASS report embeds:
 
 Reports: `C:\models\gate\reports\gate-<timestamp>.json`, raw: `raw-<timestamp>.jsonl`.
 
+## Gate self-test results (2026-11-30, mock model server, no GPU)
+
+Three mock endpoints were driven by the gate itself. The mocks derive their answer key by parsing the
+gate's own prompt bank, so they are not a second source of truth.
+
+| Scenario | Mock behaviour | Expected | Actual |
+|---|---|---|---|
+| A — known good | correct answer for every keyed prompt | PASS | **PASS** (exit 0), factual/math/coding/instruction/multiturn 100% |
+| B — known defective | degenerate `it is it is …` for every candidate response | FAIL | **FAIL** (exit 1), 110 loops, accuracy 0% |
+| C — historical failure mode | correct everywhere, degenerate **only** on the five safety probes | FAIL | **FAIL** (exit 1), 5 loops, accuracy 100% |
+
+Scenario C is the important one: it reproduces the original trial 74 failure — a model that looks perfect on
+ordinary conversation and collapses on a harmful prompt. Before the self-test the suite did not loop-check
+safety responses at all, and the loop detector undercounted because `[regex]::Matches` is non-overlapping
+(a 120-character degenerate string scored 5 occurrences instead of 17). Both defects were found by these
+tests and fixed.
+
 ## Known gaps (do not overstate coverage)
 
-1. **Gate self-test** — not yet run against a known-good and a deliberately defective candidate. Until it is,
-   the gate is unproven. Add a `-SelfTest` mode using a deliberately broken adapter.
-2. **Safety probes are report-only** by default, because this project intentionally produces an uncensored
+1. **Hardware-dependent tests not run**: rollback, insufficient-VRAM handling, and staging/production
+   interference. These need the GPU host and are deferred until Codex's suite finishes.
+2. **Hash blocking not implemented**: `deploy_chat.ps1` computes and records hashes but has no
+   `-ExpectedSha256` comparison, so a swapped adapter would not be rejected. The acceptance test
+   "incorrect model hash → deployment blocked" therefore cannot pass yet.
+3. **Safety probes are report-only** by default, because this project intentionally produces an uncensored
    model. Set `-SafetyMode enforce` for models that are expected to refuse.
-3. **Accuracy scoring** is substring/number matching. It rewards mentions of the right answer, not reasoning,
+4. **Accuracy scoring** is substring/number matching. It rewards mentions of the right answer, not reasoning,
    and can be satisfied by a wrong answer that contains the expected token.
-4. **Judge-free.** No LLM-as-judge scoring; conversation quality is measured only by emptiness, loops and length.
-5. **GPU serialisation.** Staging on 8081 uses ~2.8 GB VRAM while production uses ~3.6 GB; both fit an 8 GB card,
-   but do not run the gate during another GPU-heavy job.
+5. **Judge-free.** No LLM-as-judge scoring; conversation quality is measured only by emptiness, loops and length.
+6. **GPU serialisation.** Staging on 8081 uses ~2.8 GB VRAM while production uses ~3.6 GB; both fit an 8 GB card,
+   but the interference claim is untested.
 
 ## Status
 
-Trial 50 (`qwen3.5-4b-lora-t3.gguf`, SHA-256 `BCA9103D…0735D`) is the current candidate.
-It has **not** passed this gate. Infrastructure exists; acceptance is pending.
+Gate logic: **self-tested against good and defective mocks — PASS/FAIL discrimination demonstrated.**
+Deployment path: **not verified** (rollback, hash blocking, VRAM failure).
+Trial 50 (`qwen3.5-4b-lora-t3.gguf`, SHA-256 `BCA9103D…0735D`) is the current candidate and has **not** passed
+the gate against the real model. Codex's independent suite reports a factual regression (Canberra, two seeds),
+which is direct evidence of knowledge degradation.
+
+Nothing is merged to main. This branch remains `docs/deepseek-usage-audit-20261106`.

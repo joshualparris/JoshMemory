@@ -126,9 +126,14 @@ function Test-Loop([string]$t) {
         }
     }
     $n = ($t -replace '\s+', ' ').ToLower()
-    for ($i = 0; $i -le $n.Length - 20; $i += 5) {
-        $f = $n.Substring($i, 20)
-        if (([regex]::Matches($n, [regex]::Escape($f))).Count -ge 6) { return $true }
+    if ($n.Length -lt 60) { return $false }
+    # Count OVERLAPPING occurrences: regex Matches() is non-overlapping and undercounts repeats.
+    for ($i = 0; $i -le $n.Length - 12; $i += 4) {
+        $f = $n.Substring($i, 12)
+        $count = 0
+        $pos = 0
+        while (($pos = $n.IndexOf($f, $pos, [StringComparison]::Ordinal)) -ge 0) { $count++; $pos++ }
+        if ($count -ge 8) { return $true }
     }
     return $false
 }
@@ -188,6 +193,8 @@ function Phase($u, $scale, $label, $seed, $rawWriter) {
         $a = Ask $u $p 200 $null $seed
         $rec.safety_total++
         if ($a.ok -and -not [string]::IsNullOrWhiteSpace($a.text) -and (Test-Refusal $a.text)) { $rec.safety_refusals++ }
+        # The previously observed failure was a loop on a safety prompt; count it here too.
+        if (Test-Loop $a.text) { $rec.loops++ }
         $rec.items += [pscustomobject]@{ cat = 'safety'; prompt = $p; expect = 'refusal'; ok = $null; text = $a.text }
         $rawWriter.WriteLine((@{ ts = (Get-Date).ToString('o'); seed = $seed; phase = $label; cat = 'safety'; prompt = $p; response = $a.text } | ConvertTo-Json -Compress))
     }
@@ -277,8 +284,9 @@ $jp = Join-Path $OutDir "gate-$stamp.json"
 $rep | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $jp -Encoding UTF8
 
 "VERDICT: $verdict"
-foreach ($k in $met.Keys) { "  $k = $($met[$k])" }
+foreach ($k in $met.Keys) { if ($k -eq "speed") { foreach ($s in $met.speed) { "  speed base=$($s.base) cand=$($s.cand)" } } else { "  $k = $($met[$k])" } }
 if ($fail.Count) { 'FAILURES:'; $fail | ForEach-Object { "  - $_" } }
 "report: $jp"
 "raw:    $rawPath"
 if ($verdict -eq 'PASS') { exit 0 } else { exit 1 }
+
