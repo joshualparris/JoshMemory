@@ -1,0 +1,3 @@
+import {nearestRiver,ribbonEdges,boatStep} from '../src/world/river-geometry.js';
+const check=()=>{const p=[[0,0],[100,0],[100,100]],s=(x,z)=>nearestRiver(p,x,z);const a=(x,m)=>{if(!x)throw Error(m)};a(s(50,0).depth===2.5,"centre");a(!s(50,21),"bank");a(s(50,19).depth<.3,"shallow");a(s(50,0).dx===1&&s(100,50).dz===1,"direction");const edges=ribbonEdges(p,20);a(edges.length===3&&edges[0][0][1]===20,"ribbon");a(boatStep({x:50,z:0,yaw:0,speed:0},0,0,.1,s).x>50,"drift");a(boatStep({x:50,z:19,yaw:Math.PI,speed:4},1,0,.15,s).z===19,"grounding");return 7};
+console.log('Macquarie River geometry: '+check()+' checks passed');
