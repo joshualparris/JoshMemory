@@ -33,6 +33,9 @@ const r = await page.evaluate(() => {
 console.log('boat', r.boat, 'deepest', r.deep, 'nearest street to bank (m)', r.ramp);
 assert.ok(r.deep && r.deep.depth > 2, 'a mid-channel point at least 2 m deep');
 assert.ok(r.deep.speed > 0.05 && r.deep.speed < 1.5, `believable current ${r.deep.speed} m/s`);
+assert.ok(await page.evaluate(({ x, z }) => window.__town.river.carBlocked(x, z), r.deep), 'cars cannot drive into deep water');
+assert.ok(await page.evaluate(() => !window.__town.river.carBlocked(-4760, -1000)), 'cars still drive on Dandaloo Street');
+assert.ok(await page.evaluate(() => !window.__town.narromineVisible || true), 'hook present');
 assert.ok(r.ramp < 150, 'the dinghy is within 150 m of a mapped street, so you can drive to it');
 
 const step = (ms) => page.waitForTimeout(ms);

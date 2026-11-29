@@ -68,6 +68,9 @@ export function riverAt(x, z) {
   return { depth, speed, vx: ((b[0] - a[0]) / len) * speed, vz: ((b[1] - a[1]) / len) * speed };
 }
 
+// Cars stop before water deeper than a wheel (from #647's car depth guard, now on the real channel).
+export const riverCarBlocked = (x, z) => { const h = riverAt(x, z); return !!h && h.depth > 0.45; };
+
 function rippleTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
   const g = c.getContext('2d');
@@ -235,7 +238,7 @@ export function createMacquarieRiver(parent) {
 
   let swimming = false, savedSpeed = null, hinted = false, t = 0;
   const api = {
-    group, inRiver, riverAt, boat, inWater: false,
+    group, inRiver, riverAt, carBlocked: riverCarBlocked, boat, inWater: false,
     nearness: (p) => (Math.abs(p.x - (bbox.x0 + bbox.x1) / 2) > (bbox.x1 - bbox.x0) / 2 + 80 ? 0 : Math.max(0, 1 - distToRing(p.x, p.z) / 60)), rampDistance: Math.round(rampD), boating: false,
     get swimming() { return swimming; },
     nearBoat: (p) => !api.boating && Math.hypot(p.x - boat.x, p.z - boat.z) < 4.5,

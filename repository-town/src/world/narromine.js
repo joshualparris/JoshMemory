@@ -159,6 +159,8 @@ export function buildNarromine(parent, makeLabel = null) {
   box(0xa3b07a, REGION.x1 - REGION.x0, 0.1, REGION.z1 - REGION.z0, (REGION.x0 + REGION.x1) / 2, -0.12, (REGION.z0 + REGION.z1) / 2);
   for (const a of AREAS) { const c = AREA_COLOUR[a.kind]; if (c) flatPoly(c, a.pts, a.kind === 'swimming_pool' ? 0.02 : 0.004); }
   for (const w of WATER) {
+    // The Macquarie is drawn by macquarie-river.js from the real NSW channel outline (NR-RIVER-001, combined with #647).
+    if (w.kind === 'river' && w.name === 'Macquarie River') continue;
     if (w.closed) flatPoly(0x4f88a8, w.pts, 0.01);
     else for (let i = 1; i < w.pts.length; i++) strip(w.kind === 'river' ? 0x4f88a8 : 0x5c94b0, ...w.pts[i - 1], ...w.pts[i], w.kind === 'river' ? 40 : 5, 0.008, 0.02);
   }
