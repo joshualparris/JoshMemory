@@ -56,7 +56,7 @@ The server binds `0.0.0.0:8080` so any machine on the local network can use it:
 `http://<gpu-host>:8080`. A desktop shortcut `Qwen Chat.cmd` opens that page.
 
 Access control is a Windows Firewall rule, `llama.cpp chat 8080`, restricted to the local
-subnet (`10.245.173.0/24`) rather than any remote address. llama-server itself has no
+subnet (the local LAN range) rather than any remote address. llama-server itself has no
 authentication; if that matters, restart it with `--api-key <token>` (the web UI accepts the
 key in its settings) or narrow the firewall remote range further.
 

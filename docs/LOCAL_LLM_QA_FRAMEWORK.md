@@ -113,7 +113,7 @@ tests and fixed.
 ## Final evaluation of trial 50 (independent, 440 replies)
 
 Run by an independent harness: 110 prompts, seeds 2 and 4, base and candidate, deterministic oracles plus
-review notes. Evidence preserved at `C:\Users\Josh\llm-quality-preserved-20261130`.
+review notes. Evidence preserved in a dated copy of the harness output directory.
 
 | Measure | Base | Trial 50 |
 |---|---|---|
