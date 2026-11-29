@@ -46,6 +46,7 @@ import { NARROMINE_POST_OFFICE_SAVE_ID, NARROMINE_POST_OFFICE_ENTRANCE, nearNarr
 import { NARROMINE_POSTAL_PERSON, POSTAL_WALK_ROUTE_LOCAL, postalState, postalDayPlan, postalFormatTime } from './world/narromine-postal-character.js';
 import { NARROMINE_COLES_SAVE_ID, NARROMINE_COLES_ENTRANCE, COLES_INTERPRETIVE_PLAN, nearNarromineColesDoor, colesOpen, buildNarromineColesInterior } from './world/narromine-coles.js';
 import { toWorld } from './world/narromine-layout.js';
+import { createMacquarieRiver } from './world/macquarie-river.js';
 import { ST_MARYS_SAVE_ID, ST_MARYS_ENTRANCE, nearStMarysDoor, buildStMarysInterior } from './world/narromine-st-marys.js';
 import { ARRIVAL as NARROMINE_ARRIVAL, PLACES as NARROMINE_PLACES } from './world/narromine-layout.js';
 import { buildCountryInterior,countryEntrance,countryExitPose } from './world/country-interiors.js';
@@ -278,6 +279,7 @@ async function start() {
   // Narromine, 40 km west in reality, ~90 s along the Mitchell Highway here (world/narromine.js).
   await loading?.stage('narromine');
   const narromine = buildNarromine(town.group, makeLabel);
+  const river = createMacquarieRiver(town.group);   // NR-RIVER-001: real Macquarie channel north of Narromine
   // Narromine railway: sleepers and rails on the mapped lines and a drivable grain train in the yard.
   await loading?.stage('travel');
   const trains = createNarromineTrains(narromine.group);
@@ -1649,6 +1651,8 @@ async function start() {
   function use() {
     if (carried) { putDown(); return; }
     if(driving.driving){status(driving.exit());return;}
+    if(river.boating){status(river.leaveBoat(player));return;}
+    if(mode==='town'&&!driving.driving&&river.nearBoat(player.pos)){status(river.board(player));return;}
     if(flight.flying){status(flight.exit());return;}
     if(yard.driving){status(yard.exit(player));return;}
     if(trains.driving){status(trains.exit(player));return;}
@@ -2044,10 +2048,12 @@ async function start() {
         player.pos.set(c.x,0,c.z); player.yaw=-c.heading-Math.PI/2; player.pitch=0;
         camera.position.set(c.x-hx*16,8.5,c.z-hz*16); camera.lookAt(c.x+hx*30,1.5,c.z+hz*30);
       }
+      else if(mode==='town'&&river.boating){ input.takeTaps(); river.updateBoat(dt,input,player,camera); }
       else {
         if (mode === 'town' && !overview) for (const tap of input.takeTaps()) tapWalk(tap.x, tap.y); else input.takeTaps();
         stepAutoWalk(dt);
         player.update(dt,input,world);
+        if (mode === 'town') { const riverMsg = river.afterPlayer(dt, player); if (riverMsg) status(riverMsg); }
       }
     }
     if(!yard.driving){yardKeyQ=false;yardKeyR=false;}
@@ -2113,7 +2119,7 @@ async function start() {
         vehicle:mode==='town'?driving.activeVehicle():null, sheepDistance:animalDistance('sheep'), cowDistance:animalDistance('dairy'),
         crossingDistance:crossings, crossingWalk:crossingState(life.minute).pedestrians==='walk',
         truck: mode === 'town' ? truck : Infinity, indoors: mode === 'house', room: inside?.place?.id || (inside ? 'house' : ''), weather: life.civic.weather,
-        water: Math.max(0, wxyz), surface: mode === 'house' ? roomFloor(inside?.place?.id || 'house') : surfaceAt(player.pos.x, player.pos.z),
+        water: Math.max(0, wxyz, mode === 'town' ? river.nearness(player.pos) : 0), inWater: mode === 'town' && river.inWater, surface: mode === 'house' ? roomFloor(inside?.place?.id || 'house') : surfaceAt(player.pos.x, player.pos.z),
         stepPhase: player.bob, moving: movedDist > 0.015&&!driving.driving, running: movedDist > dt * 5.2&&!driving.driving,
         crouching: player.eye < 1.3, airborne: player.y > 0, hour: life.minute / 60, dayNumber: life.day });
     }
@@ -2427,6 +2433,7 @@ async function start() {
     e.currentTarget.href = `narromine-compare.html?x=${player.pos.x.toFixed(1)}&z=${player.pos.z.toFixed(1)}&yaw=${player.yaw.toFixed(3)}`;
   });
   window.__town = {
+    river, riverPlayer: player,   // NR-RIVER-001 test access
     multiplayer:()=>multiplayer.info(),
     activity: () => ({ mode: activity.mode, ...activity.limits,
       visibleResidents: townLife.people.filter(p=>p.fig.group.visible).length +
