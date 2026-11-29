@@ -1,0 +1,6 @@
+// OSM centreline; estimated 40 m width, depth and flow for gameplay, not bathymetry.
+export function nearestRiver(points,x,z,halfWidth=20){let best=null;for(let i=1;i<points.length;i++){const [ax,az]=points[i-1],[bx,bz]=points[i],dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);if(!len)continue;const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/(len*len))),cx=ax+t*dx,cz=az+t*dz,d=Math.hypot(x-cx,z-cz);if(!best||d<best.distance)best={distance:d,cx,cz,dx:dx/len,dz:dz/len};}if(!best||best.distance>=halfWidth)return null;const fraction=1-best.distance/halfWidth;return {...best,depth:2.5*Math.pow(fraction,.85),current:.42*Math.min(1,fraction*2),surface:.035};}
+
+export function ribbonEdges(points,half){return points.map(([x,z],i)=>{const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],d=Math.hypot(dx,dz)||1;return [[x-dz/d*half,z+dx/d*half],[x+dz/d*half,z-dx/d*half]];});}
+
+export function boatStep(s,throttle,steer,dt,sample){dt=Math.max(0,Math.min(.15,dt));const n={...s};n.yaw-=steer*dt*1.15;n.speed+=(throttle*(throttle<0?2:6)-n.speed)*(1-Math.exp(-1.6*dt));const c=sample(s.x,s.z);if(!c){n.speed=0;return n;}const x=s.x+(-Math.sin(n.yaw)*n.speed+c.dx*c.current)*dt,z=s.z+(-Math.cos(n.yaw)*n.speed+c.dz*c.current)*dt;const next=sample(x,z);if(!next||next.depth<.35){n.speed=0;return n;}n.x=x;n.z=z;return n;}
