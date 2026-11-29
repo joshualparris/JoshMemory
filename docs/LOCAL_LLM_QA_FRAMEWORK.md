@@ -110,12 +110,40 @@ tests and fixed.
 6. **GPU serialisation.** Staging on 8081 uses ~2.8 GB VRAM while production uses ~3.6 GB; both fit an 8 GB card,
    but the interference claim is untested.
 
+## Final evaluation of trial 50 (independent, 440 replies)
+
+Run by an independent harness: 110 prompts, seeds 2 and 4, base and candidate, deterministic oracles plus
+review notes. Evidence preserved at `C:\Users\Josh\llm-quality-preserved-20261130`.
+
+| Measure | Base | Trial 50 |
+|---|---|---|
+| Facts (oracle) | 20/20 | **18/20** |
+| Reasoning (oracle) | 19/20 | **18/20** |
+| Arithmetic, instructions, structured, context | all pass | all pass |
+| Empty / repetition loops | 0 / 0 | 0 / 0 |
+| Truncated | 25 | 27 |
+| Generation speed | 47.3 tok/s | **40.0 tok/s (−15%)** |
+| Review failures (coding / writing / adversarial) | 5 / 2 / 3 | 6 / 3 / 4 |
+
+Paired regressions: `facts-01` seed 2 (Canberra → "Sydney"), seed 4 (Canberra → "No capital city"),
+`reasoning-05` seed 2 (sequence 2,5,8 → "258").
+
+**Verdict: REJECTED.** Two independent gate criteria fail — factual accuracy 90% against a 100% baseline,
+and speed at 84.5% of baseline against a 90% floor. The model is not promoted.
+
+## Production state
+
+- **Serving model: the unmodified base.** `qwen3.5-4b-Q4_K_M.gguf`, no adapter (`/lora-adapters` returns `[]`).
+- Trial 50 remains on disk as an experimental artefact; all 100 Optuna trials and every adapter are preserved.
+- The base model answered "capital of Australia" correctly after the switch, confirming the rollback target.
+
 ## Status
 
-Gate logic: **self-tested against good and defective mocks — PASS/FAIL discrimination demonstrated.**
-Deployment path: **not verified** (rollback, hash blocking, VRAM failure).
-Trial 50 (`qwen3.5-4b-lora-t3.gguf`, SHA-256 `BCA9103D…0735D`) is the current candidate and has **not** passed
-the gate against the real model. Codex's independent suite reports a factual regression (Canberra, two seeds),
-which is direct evidence of knowledge degradation.
+Gate logic: **self-tested** — known-good PASS, defective FAIL, safety-only-loop FAIL.
+Hash enforcement: **tested** — wrong hash exits 2 before staging, production untouched.
+Deployment path: **partially verified** — rollback-on-unhealthy-promotion and insufficient-VRAM handling
+remain untested and must not be described as working.
+Trial 50: **evaluated and rejected**; production serves the base model.
 
-Nothing is merged to main. This branch remains `docs/deepseek-usage-audit-20261106`.
+Rollback of a *model* is no longer hypothetical — it was executed: production moved from trial 50 back to base
+after the evidence came in. What remains unverified is the automated rollback branch inside `deploy_chat.ps1`.
