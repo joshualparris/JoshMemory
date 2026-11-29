@@ -34,7 +34,7 @@ export function createMacquarieRiver(parent){
  let state={x:point[0]+dx/d*15,z:point[1]+dz/d*15,yaw:0,speed:0},onBoat=false,wet=false;
  const boat=makeBoat();boat.position.set(state.x,.06,state.z);group.add(boat);
  const near=player=>Math.hypot(player.pos.x-state.x,player.pos.z-state.z)<3.2;
- const prompt=player=>onBoat?'Tinny · '+Math.round(Math.abs(state.speed)*3.6)+' km/h · E / hand to disembark when stopped':near(player)?'E / hand — board fictional tinny':null;
+ const prompt=player=>onBoat?'Tinny · '+Math.round(Math.abs(state.speed)*3.6)+' km/h · E / hand to disembark when stopped':near(player)?'E / hand — board fictional tinny':wet?'Macquarie River · wading / swimming · modelled current and depth':null;
  function use(player){if(onBoat){if(Math.abs(state.speed)>.4)return 'Stop the boat before disembarking.';onBoat=false;wet=true;player.place(state.x,state.z,player.yaw);return 'Disembarked into the water. Swim to the bank.';}if(!near(player))return null;onBoat=true;state.speed=0;player.seated=null;return 'Tinny: use movement controls to steer and throttle; E / hand to exit when stopped.';}
  function tick(dt,player,input,world,camera){
   if(onBoat){input.takeLook();const m=input.movement();state=boatStep(state,-m.z,m.x,dt,sampleMacquarie);boat.position.set(state.x,.06,state.z);boat.rotation.y=state.yaw;player.pos.set(state.x,0,state.z);player.yaw=state.yaw;player.pitch=0;camera.position.set(state.x+Math.sin(state.yaw)*6,3.1,state.z+Math.cos(state.yaw)*6);camera.lookAt(state.x-Math.sin(state.yaw)*8,.3,state.z-Math.cos(state.yaw)*8);return true;}
