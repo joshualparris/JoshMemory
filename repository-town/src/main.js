@@ -1652,6 +1652,7 @@ async function start() {
     if(flight.flying){status(flight.exit());return;}
     if(yard.driving){status(yard.exit(player));return;}
     if(trains.driving){status(trains.exit(player));return;}
+    if(mode==='town'&&(narromine.macquarie.active||narromine.macquarie.near(player))){const message=narromine.macquarie.use(player);if(message){status(message);return;}}
     if(mode==='town'&&!flight.flying&&flight.near(player.pos)){status(flight.board(flight.near(player.pos)));return;}
     if(mode==='town'&&!driving.driving&&yard.near(player.pos)){status(yard.board());return;}
     if(mode==='town'&&nearCar){status(driving.enter(nearCar));return;}
@@ -2046,8 +2047,8 @@ async function start() {
       }
       else {
         if (mode === 'town' && !overview) for (const tap of input.takeTaps()) tapWalk(tap.x, tap.y); else input.takeTaps();
-        stepAutoWalk(dt);
-        player.update(dt,input,world);
+        if(mode==='town'&&narromine.macquarie.tick(dt,player,input,world,camera)) { /* actual swimming / vessel controls */ }
+        else { stepAutoWalk(dt); player.update(dt,input,world); }
       }
     }
     if(!yard.driving){yardKeyQ=false;yardKeyR=false;}
@@ -2168,6 +2169,7 @@ async function start() {
       // Villagers, the guide kiosk and the shop counters: pick the one the player is facing.
       // Keep the distant airfield and Narromine skyline visible in the flight scene.
       narromine.update(player.pos,flight.flying);
+      narromine.macquarie.animate(t);
       // Narromine sits on open inland plains with clear air: see much further there than in the town.
       { const inNarromine = player.pos.x < -2640;
         fog.near = flight.flying ? 400 : inNarromine ? 220 : 60;
@@ -2314,6 +2316,7 @@ async function start() {
         $('prompt').textContent=`${input.touch?'Tap ✋':'Press E'} — ${label}`;
       }
       else if (nearHouse) $('prompt').textContent = `${nearHouse.house.address} · ${nearHouse.house.name} — walk through the door to enter`;
+      if(!driving.driving&&!flight.flying&&!yard.driving&&!trains.driving&&!panelOpen&&!expedition.isOpen()&&!npcChat.isOpen()) { const waterPrompt=narromine.macquarie.prompt(player);if(waterPrompt){$('prompt').hidden=false;$('prompt').textContent=waterPrompt;} }
       if (input.consume('use')) use();
     } else {
       // Inside doors swing open for the player and for residents walking through them.
@@ -2571,6 +2574,7 @@ async function start() {
     leaveVehicle:()=>driving.exit(),
     // A fixed step behaves like a real frame, including showing the driving message (off-road, braking).
     narromineVisible:()=>narromine.group.visible,
+     macquarieRiver:()=>narromine.macquarie.state(),
     airport:()=>({icao:AERODROME.icao,runways:narromine.airfield.runways.map(r=>({id:r.id,length:r.length,width:r.width,headingDeg:r.headingDeg})),parking:flight.state().parking,
       flightLandscape:{patches:narromine.flightLandscape.patches,evidence:narromine.flightLandscape.evidence}}),
     flight:()=>flight.state(), boardFlight:(id)=>flight.board(id),
