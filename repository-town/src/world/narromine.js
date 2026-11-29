@@ -46,6 +46,7 @@ import { NARROMINE_ROOF_FORMS } from './narromine-roof-forms-data.js';
 import { NARROMINE_POST_OFFICE_ENTRANCE, NARROMINE_POST_OFFICE_ID } from './narromine-post-office.js';
 import { buildNarrominePostOfficeRoof, isPostOfficeRoofPart, POST_OFFICE_EAVE_H } from './narromine-post-office-roof.js';
 import { HIGHWAY, HIGHWAY_Z, REGION, CORRIDOR_HALF, STREETS, BUILDINGS, AREAS, WATER, RAIL, PLACES, FILL_SHOPS, FILL_HOUSES, FRONTAGES, DETAILED, polyRect, inPoly, nearTownStreet, boundaryColliders } from './narromine-layout.js';
+import { createMacquarieRiver } from './narromine-river.js';
 
 const SHOW_WEST_OF = -1300;   // past Repository Town's last houses (x ≈ -1330)
 
@@ -158,7 +159,9 @@ export function buildNarromine(parent, makeLabel = null) {
   bucket = buckets.town; target = town;
   box(0xa3b07a, REGION.x1 - REGION.x0, 0.1, REGION.z1 - REGION.z0, (REGION.x0 + REGION.x1) / 2, -0.12, (REGION.z0 + REGION.z1) / 2);
   for (const a of AREAS) { const c = AREA_COLOUR[a.kind]; if (c) flatPoly(c, a.pts, a.kind === 'swimming_pool' ? 0.02 : 0.004); }
+  const macquarie = createMacquarieRiver(town);
   for (const w of WATER) {
+    if (w.kind === 'river' && w.name === 'Macquarie River') continue; // one continuous animated river, no duplicate strips
     if (w.closed) flatPoly(0x4f88a8, w.pts, 0.01);
     else for (let i = 1; i < w.pts.length; i++) strip(w.kind === 'river' ? 0x4f88a8 : 0x5c94b0, ...w.pts[i - 1], ...w.pts[i], w.kind === 'river' ? 40 : 5, 0.008, 0.02);
   }
@@ -806,7 +809,7 @@ export function buildNarromine(parent, makeLabel = null) {
     if (town.visible !== show) town.visible = show;
     if (show) liDARForest.update(pos, airborne, typeof performance !== 'undefined' ? performance.now() * 0.001 : 0);
   };
-  return { group: town, root, colliders, spots, update, airfield, flightLandscape };
+  return { group: town, root, colliders, spots, update, airfield, flightLandscape, macquarie };
 }
 
 // Minimal geometry merge (position + normal), avoiding a dependency on BufferGeometryUtils here.
