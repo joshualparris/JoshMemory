@@ -202,3 +202,8 @@ Owner requested site-by-site review and repair from the existing public deployme
 | 107 | parris-tech-services-workplanner | PENDING | PENDING |  |
 
 No all-sites completion claimed. This is a dated QA result keyed by existing register IDs, not another project register. For current unverified results use the linked run and its artifact files. Existing JH-UNIFY-08/23 acceptance remains open. The audit workflow is retained for explicit manual reruns, no cron. No new repository or hub created.
+
+
+### 2 December — retry incomplete and flagged sites
+
+First audit returned 96 distinct URL records (82 smoke OK on both viewports, 14 review/protection states); two shards were cancelled. Reuse the same public audit with stable IDs for the 11 missing results plus unresolved review candidates and layout issues. A subprocess deadline now bounds each target and records runner timeout explicitly. Do not infer failure or success from cancellation. No new register or repeated scheduled workflow. Actual results pending. Protect existing deployed data and privacy; no authenticated actions.

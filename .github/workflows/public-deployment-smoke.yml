@@ -4,6 +4,11 @@ on:
     branches: [main]
     paths: ['.github/workflows/public-deployment-smoke.yml', 'tools/public-deployment-smoke.mjs']
   workflow_dispatch:
+    inputs:
+      ids:
+        description: 'Optional JSON array of existing registry IDs; blank checks all'
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -31,6 +36,8 @@ jobs:
         env:
           SHARD: ${{ matrix.shard }}
           SHARDS: '8'
+          ISOLATED_TARGETS: '1'
+          ONLY_IDS: ${{ github.event_name == 'push' && '["parris-tech-services-fieldnotes","parris-tech-services-joshos-stage0","parris-tech-services-kaseyafieldops","parris-tech-services-max","joshuaparrisdadlan-stack-orgscape","parris-tech-services-repository-town-playtest","parris-tech-services-starhaven","parris-tech-services-waypoint","parristechservices-prog-waypoint","parris-tech-services-wild2","parris-tech-services-workplanner","parris-tech-services-carl","joshuaparrisdadlan-stack-letsplaydnd","parris-tech-services-joshnfcaudio","joshuaparrisdadlan-stack-null","joshualparris-dewey-converter-for-librarything","parris-tech-services-lifehubdashboard","joshuaparrisdadlan-stack-the-consultancy-beneath","joshuaparrisdadlan-stack-mysteriousdepths","joshuaparrisdadlan-stack-whispering-wilds","parris-tech-services-midnight-line","joshuaparrisdadlan-stack-bucklandgame","parris-tech-services-newfileqqqwertuhvgjkk-py","joshuaparrisdadlan-stack-whispering-wilds-test"]' || inputs.ids }}
         run: node tools/public-deployment-smoke.mjs
       - uses: actions/upload-artifact@v4
         if: always()

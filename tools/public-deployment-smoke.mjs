@@ -2,6 +2,8 @@
 // Output contains public project IDs, URL and coarse diagnostic codes, never page contents.
 import {chromium} from 'playwright';
 import {readFileSync,writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 const data=JSON.parse(readFileSync('docs/project-registry.json','utf8'));
 if(data.scope!=='public-safe'||!Array.isArray(data.projects))throw Error('Wrong registry partition');
 const unique=new Map();
@@ -15,7 +17,23 @@ for(const p of data.projects){
 const rows=[...unique.values()];
 const shard=Number(process.env.SHARD||0),count=Number(process.env.SHARDS||1);
 if(!Number.isInteger(shard)||!Number.isInteger(count)||shard<0||shard>=count||count>16)throw Error('Invalid shard');
-const selected=rows.filter((_,i)=>i%count===shard);
+const ids=process.env.ONLY_IDS?new Set(JSON.parse(process.env.ONLY_IDS)):null;
+const eligible=ids?rows.filter(r=>r.ids.some(id=>ids.has(id))):rows;
+const selected=eligible.filter((_,i)=>i%count===shard);
+if(process.env.ISOLATED_TARGETS==='1'){
+ const results=[];
+ for(const row of selected){
+  const child=spawnSync(process.execPath,[fileURLToPath(import.meta.url)],{env:{...process.env,ISOLATED_TARGETS:'0',SHARD:'0',SHARDS:'1',ONLY_IDS:JSON.stringify(row.ids)},timeout:85000,killSignal:'SIGKILL',maxBuffer:1024*1024,encoding:'utf8'});
+  const line=child.stdout?.split('\n').find(l=>l.startsWith('SITE '));
+  let record;
+  try{record=JSON.parse(line.slice(5));if(record.url!==row.url)throw Error('mismatch');}
+  catch{record={...row,desktop:{state:'RUNNER_REVIEW',reason:child.error?.code==='ETIMEDOUT'?'bounded-timeout':'no-complete-result'},mobile:{state:'NOT_RUN'}};}
+  results.push(record);console.log('SITE '+JSON.stringify(record));
+ }
+ writeFileSync('deployment-smoke-results.json',JSON.stringify({registryGeneratedAt:data.generatedAt,total:rows.length,shard,count,results},null,2));
+ console.log('SHARD_COMPLETE '+JSON.stringify({shard,checked:results.length,total:rows.length}));
+ process.exit(0);
+}
 const browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const results=[];
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
@@ -26,6 +44,7 @@ async function visit(row,viewport){
  await context.route('**/*',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
  await context.routeWebSocket('**/*',ws=>ws.close());
  const page=await context.newPage(),errors=new Set(),assets=new Set();
+ page.setDefaultTimeout(6000);
  const origin=new URL(row.url).origin;
  page.on('pageerror',e=>errors.add(errType(e.message)));
  page.on('response',r=>{try{if(r.status()>=400&&new URL(r.url()).origin===origin&&['script','stylesheet','document'].includes(r.request().resourceType()))assets.add(r.request().resourceType()+':'+r.status());}catch{}});
