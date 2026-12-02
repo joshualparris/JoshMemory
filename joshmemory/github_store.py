@@ -58,6 +58,26 @@ def _now() -> str:
 
 
 def _token_from_gh() -> str:
+    # gh may have several authenticated accounts and its active account can be
+    # unrelated to this private store's owner. A 404 from GitHub then looks
+    # like a missing repository even though another existing gh profile can
+    # read it. Prefer a profile matching the configured repository owner, then
+    # retain the historical active-profile fallback for organization stores.
+    owner = _repo().partition("/")[0]
+    if owner:
+        try:
+            owner_profile = subprocess.run(
+                ["gh", "auth", "token", "--user", owner],
+                capture_output=True,
+                text=True,
+                timeout=3,
+                check=False,
+            )
+        except (FileNotFoundError, subprocess.SubprocessError, OSError):
+            owner_profile = None
+        if owner_profile and owner_profile.returncode == 0 and owner_profile.stdout.strip():
+            return owner_profile.stdout.strip()
+
     try:
         completed = subprocess.run(
             ["gh", "auth", "token"],

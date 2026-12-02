@@ -1,9 +1,45 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 from joshmemory import github_store
 from joshmemory.central import remote_call, remote_enabled, storage_mode
+
+
+def test_github_cli_prefers_profile_matching_private_store_owner(monkeypatch):
+    monkeypatch.setenv("JOSHMEMORY_GITHUB_STORE_REPO", "joshualparris/JoshDashboard4")
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        if "--user" in command:
+            return SimpleNamespace(returncode=0, stdout="owner-profile-token\n", stderr="")
+        raise AssertionError("active profile must not be queried when owner profile works")
+
+    monkeypatch.setattr(github_store.subprocess, "run", run)
+
+    assert github_store._token_from_gh() == "owner-profile-token"
+    assert calls == [["gh", "auth", "token", "--user", "joshualparris"]]
+
+
+def test_github_cli_falls_back_to_active_profile(monkeypatch):
+    monkeypatch.setenv("JOSHMEMORY_GITHUB_STORE_REPO", "Parris-Tech-Services/DadlanControlCentre")
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        if "--user" in command:
+            return SimpleNamespace(returncode=1, stdout="", stderr="profile not authenticated")
+        return SimpleNamespace(returncode=0, stdout="active-profile-token\n", stderr="")
+
+    monkeypatch.setattr(github_store.subprocess, "run", run)
+
+    assert github_store._token_from_gh() == "active-profile-token"
+    assert calls == [
+        ["gh", "auth", "token", "--user", "Parris-Tech-Services"],
+        ["gh", "auth", "token"],
+    ]
 
 
 def _memory_store(monkeypatch):
