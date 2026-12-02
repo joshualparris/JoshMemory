@@ -85,3 +85,120 @@ Next operational acceptance: on authorised Fedora workstation, run the DadLAN co
 ## 2 December 2026 — public deployment critical-bug audit
 
 Owner requested site-by-site review and repair from the existing public deployment register. Baseline `219ed03dad9858c40694c82e9295ebf784e9432a`. Work scope: 111 records with URLs, 107 unique URLs; no private overlay, no authenticated data access, no forms/actions against third-party or work systems, no paid resources. Existing arcade-specific browser tests remain authoritative for actual gameplay; this is a bounded first-pass startup audit for the wider register, not a new inventory. Use stable registry IDs and retain findings only as public-safe diagnostic codes, without page text or sensitive logs. Claim: ChatGPT, main, public-deployment-smoke work only. Human outcome: fewer broken launches and less manual troubleshooting; stop at critical reproducible fixes or exact blockers; avoid long user-attention demands, no new portal, no recurring CI schedule. Fresh desktop/mobile contexts check HTTP, startup crashes, JS errors and blank screens; targeted manual/automated tests required before repair and hosted acceptance. Existing Whispering Wilds repair passed deployed browser verification (run 46804391486). Pending full audit results; no other site is yet declared verified. Existing task IDs unchanged.
+
+
+### Public-deployment audit — observed results and repair checkpoint, 2 December 2026
+
+[Browser audit run](https://github.com/joshualparris/JoshMemory/actions/runs/46805456255), source `b7bc7e3f3ef79f7ee6a8ec30e8541804b1f7f0c4`. At this checkpoint 79/107 distinct URLs have complete retrieved result records; 67 returned SMOKE_OK on both screen sizes (some with layout overflow); 12 have review/protection/failure states; 28 not yet evidenced. The workflow's eight shards are one bounded audit, not an ongoing schedule. Do not treat a successful smoke check as full feature verification. The original records and IDs are unchanged. Results below are the initial observations, not the post-repair state; verified repairs are linked separately. No private or protected login bypass, raw page text, personal data, or screenshots are published. Read-only smoke, no form submission. Stop after current critical fixes; remaining targeted diagnosis must reproduce defect, confirm canonical repo and authorisation before change.
+
+| # | Existing register ID(s) | Desktop | Mobile | Repair / review note |
+|---:|---|---|---|---|
+| 1 | parris-tech-services-3layers, parris-tech-services-alfie | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 2 | parristechservices-prog-aidungeonmaster | PENDING | PENDING |  |
+| 3 | parris-tech-services-anchorflow | PENDING | PENDING |  |
+| 4 | parristechservices-prog-anchorflow | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 5 | parris-tech-services-appfactory | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 6 | parris-tech-services-arena | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 7 | joshualparris-ashfallen | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 8 | parris-tech-services-ashfaller | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 9 | parris-tech-services-astradndgame | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 10 | parris-tech-services-awdagaer | PENDING | PENDING |  |
+| 11 | parris-tech-services-blackout-kitchen | PENDING | PENDING |  |
+| 12 | parris-tech-services-bramblewick | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 13 | parris-tech-services-breach-command | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 14 | parris-tech-services-bucklandblocks | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 15 | joshualparris-buckland-blocks-demo | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 16 | parris-tech-services-bucklandblocks1 | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 17 | joshuaparrisdadlan-stack-bucklandgame | HTTP_FAILURE (404) | NOT_RUN | Confirmed HTTP 404; verify intended canonical target before restoring old copy. |
+| 18 | joshuaparrisdadlan-stack-campaign-copilot | PENDING | PENDING |  |
+| 19 | parris-tech-services-campaign-copilot | PENDING | PENDING |  |
+| 20 | parris-tech-services-canonrpg | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 21 | parris-tech-services-carl | SMOKE_OK (200) | SMOKE_OK (200); overflow 790px |  |
+| 22 | joshualparris-cheappcslaptops | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 23 | joshualparris-circulareconomydubbo | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 24 | parris-tech-services-clearcore | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 25 | parris-tech-services-dadlancontrolcentre | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 26 | joshuaparrisdadlan-stack-dcscompanion, parris-tech-services-dcscompanion | PENDING | PENDING |  |
+| 27 | parris-tech-services-dcspd | PENDING | PENDING |  |
+| 28 | parris-tech-services-dcsprep | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 29 | parris-tech-services-dcsprofessionaldevelopment | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 30 | parris-tech-services-delve | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 31 | joshualparris-dewey-converter-for-librarything | SMOKE_OK (200) | SMOKE_OK (200); overflow 616px |  |
+| 32 | parris-tech-services-dndgame | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 33 | parris-tech-services-drifter | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 34 | joshualparris-dubboewaste | PENDING | PENDING |  |
+| 35 | joshualparris-dubbozoo | PENDING | PENDING |  |
+| 36 | parris-tech-services-echo | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 37 | parris-tech-services-eleven-realms | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 38 | parris-tech-services-elodin-deep-lore | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 39 | parris-tech-services-elodindeeplore | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 40 | parris-tech-services-examsapp | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 41 | parris-tech-services-exitbackup | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 42 | parris-tech-services-faithhub | PENDING | PENDING |  |
+| 43 | parris-tech-services-fieldnotes | PENDING | PENDING |  |
+| 44 | parris-tech-services-furmark-history | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 45 | joshuaparrisdadlan-stack-games | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 46 | parristechservices-prog-interview | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 47 | parristechservices-prog-interview2 | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 48 | parris-tech-services-joshbooksonline | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 49 | parris-tech-services-joshfireawareness | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 50 | parris-tech-services-joshnfcaudio | PENDING | PENDING |  |
+| 51 | parris-tech-services-joshos-stage0 | PENDING | PENDING |  |
+| 52 | parris-tech-services-joshcards | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 53 | parris-tech-services-joshchess | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 54 | parris-tech-services-joshcoach | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 55 | joshualparris-joshhub, joshuaparrisdadlan-stack-joshhub | PROTECTED (200) | NOT_RUN | Protected old JoshHub, not a bug; keep privacy and migration policy. |
+| 56 | joshualparris-joshmemory | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 57 | parris-tech-services-joshplatform | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 58 | parris-tech-services-joshrs | PENDING | PENDING |  |
+| 59 | parris-tech-services-kaseyafieldops | PENDING | PENDING |  |
+| 60 | parris-tech-services-lantern-road | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 61 | joshuaparrisdadlan-stack-letsplaydnd | ERROR_REVIEW (200); reference-error | ERROR_REVIEW (200); reference-error | Unguarded old PortalAdapter call; all checked personal GitHub connections lack push permission. |
+| 62 | parris-tech-services-lifehub | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 63 | parris-tech-services-lifehubdashboard | ERROR_REVIEW (200); script:404 | ERROR_REVIEW (200); script:404 | Missing generated scripts candidate; inspect existing build and consolidation/privacy role before any redeploy. |
+| 64 | parris-tech-services-llm | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 65 | parris-tech-services-lore | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 66 | parris-tech-services-marsh | PENDING | PENDING |  |
+| 67 | parris-tech-services-max | PENDING | PENDING |  |
+| 68 | parris-tech-services-midnight-line | BLANK_REVIEW (200); script:404 | SMOKE_OK (200) | Desktop blank/script 404; mobile loaded; recheck deployed asset revision before edit. |
+| 69 | parris-tech-services-myrtle-creek-nursery | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 70 | joshuaparrisdadlan-stack-mysteriousdepths | ERROR_REVIEW (200); reference-error | ERROR_REVIEW (200); reference-error | Unguarded old PortalAdapter call; confirm authorised write access before fix. |
+| 71 | parris-tech-services-neathbound | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 72 | parris-tech-services-nebuladice-browser | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 73 | parris-tech-services-newfileqqqwertuhvgjkk-py | REDIRECT_REVIEW (200) | REDIRECT_REVIEW (200) |  |
+| 74 | joshuaparrisdadlan-stack-null | PENDING | PENDING |  |
+| 75 | joshuaparrisdadlan-stack-orgscape | PENDING | PENDING |  |
+| 76 | parris-tech-services-parrispiano | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 77 | joshuaparrisdadlan-stack-partyai | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 78 | parris-tech-services-powerapp | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 79 | parris-tech-services-random-play | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 80 | joshualparris-repotown-desktop | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 81 | joshualparris-repository-town | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 82 | parris-tech-services-repository-town | PENDING | PENDING |  |
+| 83 | parris-tech-services-repository-town-playtest | PENDING | PENDING |  |
+| 84 | parris-tech-services-republicofparristan | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 85 | parris-tech-services-rothfuss-kkc-adventure | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 86 | parris-tech-services-rothfussmaps | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 87 | joshualparris-runescapefedoracrashdoctor | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 88 | parris-tech-services-schism | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 89 | joshuaparrisdadlan-stack-simplerpg | SMOKE_OK (200) | SMOKE_OK (200); overflow 610px |  |
+| 90 | parris-tech-services-skills | PENDING | PENDING |  |
+| 91 | parris-tech-services-starhaven | PENDING | PENDING |  |
+| 92 | parris-tech-services-swordcoast | ERROR_REVIEW (200); stylesheet:404, script:404 | ERROR_REVIEW (200); stylesheet:404, script:404 | FIX VERIFIED: https://github.com/Parris-Tech-Services/SwordCoast/actions/runs/46806356296 |
+| 93 | parris-tech-services-textgame | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 94 | joshualparris-the-consultancy-beneath | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 95 | joshuaparrisdadlan-stack-the-consultancy-beneath | BLANK_REVIEW (200); script:404 | BLANK_REVIEW (200); script:404 | Blank screen; raw Vite source entry /src/main.tsx in HTML; review built Pages release and canonical ownership. |
+| 96 | joshualparris-theundercity | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 97 | parris-tech-services-wastes-courier-roguelike | ERROR_REVIEW (200); reference-error | ERROR_REVIEW (200); reference-error | FIX VERIFIED: https://github.com/Parris-Tech-Services/wastes-courier-roguelike/actions/runs/46805961145 |
+| 98 | parris-tech-services-waypoint | PENDING | PENDING |  |
+| 99 | parristechservices-prog-waypoint | PENDING | PENDING |  |
+| 100 | joshuaparrisdadlan-stack-whirringwilderness | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 101 | parris-tech-services-whirringwilderness | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 102 | joshuaparrisdadlan-stack-whispering-wilds | ERROR_REVIEW (200); reference-error | ERROR_REVIEW (200); reference-error | Legacy mirror has unguarded PortalAdapter; canonical version repaired separately; do not overwrite mirror without owner mapping. |
+| 103 | parris-tech-services-whispering-wilds | SMOKE_OK (200) | SMOKE_OK (200) | Earlier fix verified: https://github.com/Parris-Tech-Services/whispering-wilds/actions/runs/46804391486 |
+| 104 | joshuaparrisdadlan-stack-whisperingwildsreloaded | SMOKE_OK (200) | SMOKE_OK (200) |  |
+| 105 | joshuaparrisdadlan-stack-whispering-wilds-test | STARTUP_REVIEW (200) | STARTUP_REVIEW (200) |  |
+| 106 | joshuaparrisdadlan-stack-wild2, parris-tech-services-wild2 | PENDING | PENDING |  |
+| 107 | parris-tech-services-workplanner | PENDING | PENDING |  |
+
+No all-sites completion claimed. This is a dated QA result keyed by existing register IDs, not another project register. For current unverified results use the linked run and its artifact files. Existing JH-UNIFY-08/23 acceptance remains open. The audit workflow is retained for explicit manual reruns, no cron. No new repository or hub created.
