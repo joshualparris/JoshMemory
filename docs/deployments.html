@@ -1,0 +1,2712 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Estate — Josh Parris</title>
+<meta name="description" content="Every public Josh Parris project and deployment in one searchable index.">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0b1020;
+  --panel: #11182d;
+  --panel-2: #151e38;
+  --line: #26304d;
+  --text: #eef2ff;
+  --muted: #9aa6c7;
+  --accent: #7dd3fc;
+  --live: #34d399;
+  --protected: #fbbf24;
+  --stale: #fb7185;
+  --none: #94a3b8;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background:
+    radial-gradient(900px 450px at 10% -10%, rgba(56, 189, 248, .18), transparent 60%),
+    radial-gradient(800px 400px at 95% 0%, rgba(251, 191, 36, .12), transparent 55%),
+    var(--bg);
+}
+a { color: var(--accent); }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 64px; }
+header.hero { padding: 20px 0 24px; border-bottom: 1px solid var(--line); }
+.eyebrow { margin: 0 0 8px; color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(30px, 5vw, 52px); line-height: 1.05; letter-spacing: -.03em; }
+.lede { max-width: 780px; margin: 12px 0 0; color: var(--muted); font-size: 16px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 36px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--text); background: var(--panel); text-decoration: none; font-size: 13px; font-weight: 600;
+}
+.button:hover { border-color: var(--accent); }
+.button.primary { background: var(--text); color: #0b1020; border-color: var(--text); }
+.button.disabled { color: var(--muted); background: transparent; border-style: dashed; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 22px 0; }
+.stat { padding: 14px 16px; border: 1px solid var(--line); border-radius: 16px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+.stat b { display: block; font-size: 26px; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
+.controls { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.search-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.search { position: relative; flex: 1 1 320px; }
+.search input, select {
+  width: 100%; min-height: 42px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px;
+  color: var(--text); background: var(--bg); font: inherit;
+}
+.search input { padding-left: 38px; }
+.search svg { position: absolute; left: 12px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--muted); }
+select { flex: 0 1 190px; width: auto; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter {
+  padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent;
+  color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.filter[aria-pressed="true"] { background: var(--text); color: #0b1020; border-color: var(--text); }
+.filter span { opacity: .65; margin-left: 4px; }
+.toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin: 18px 0 12px; color: var(--muted); font-size: 13px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.card {
+  display: flex; flex-direction: column; gap: 8px; min-height: 190px; padding: 16px;
+  border: 1px solid var(--line); border-radius: 18px; background: linear-gradient(180deg, var(--panel-2), var(--panel));
+}
+.card-head { display: flex; align-items: center; gap: 8px; }
+.card-head h2 { flex: 1; margin: 0; font-size: 16px; line-height: 1.25; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+.dot.live { background: var(--live); box-shadow: 0 0 0 4px rgba(52, 211, 153, .12); }
+.dot.protected { background: var(--protected); box-shadow: 0 0 0 4px rgba(251, 191, 36, .12); }
+.dot.stale { background: var(--stale); box-shadow: 0 0 0 4px rgba(251, 113, 133, .12); }
+.dot.none { background: var(--none); }
+.badge { flex: 0 0 auto; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.badge.live { color: var(--live); border-color: rgba(52, 211, 153, .35); }
+.badge.protected { color: var(--protected); border-color: rgba(251, 191, 36, .35); }
+.badge.stale { color: var(--stale); border-color: rgba(251, 113, 133, .35); }
+.badge.none { color: var(--none); }
+.meta { margin: 0; color: var(--muted); font-size: 12px; }
+.title { margin: 0; font-size: 13px; color: #cbd5e1; }
+.note { margin: 0; color: var(--muted); font-size: 12px; }
+.repo { margin: auto 0 0; color: #64748b; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; overflow-wrap: anywhere; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+.empty { padding: 40px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 18px; }
+footer { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+footer p { margin: 6px 0; }
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wrap { padding: 20px 14px 48px; }
+  select { flex: 1 1 140px; width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <p class="eyebrow">Project estate</p>
+    <h1>Every public project.<br>One front door.</h1>
+    <p class="lede">167 public repositories across Josh's GitHub identities, with the deployment each one declares. Private and sensitive projects are intentionally omitted from this public mirror.</p>
+    <div class="hero-actions">
+      <a class="button primary" href="https://josh-hub-two.vercel.app/" target="_blank" rel="noopener noreferrer">Open JoshHub ↗</a>
+      <a class="button" href="./">JoshMemory</a>
+      <a class="button" href="https://github.com/Parris-Tech-Services/JoshHub" target="_blank" rel="noopener noreferrer">Canonical source</a>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Estate summary">
+    <div class="stat"><b>167</b><span>Public repositories</span></div>
+    <div class="stat"><b>103</b><span>Live deployments</span></div>
+    <div class="stat"><b>11</b><span>Protected or stale</span></div>
+    <div class="stat"><b>53</b><span>No public site</span></div>
+  </section>
+
+  <section class="controls" aria-label="Filter the estate">
+    <div class="search-row">
+      <label class="search">
+        <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Search projects</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.6"/><path d="M14 14L18 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Search by name, repo, category or tag" autocomplete="off">
+      </label>
+      <label>
+        <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Owner</span>
+        <select id="owner"><option value="">All owners</option><option value="Parris-Tech-Services">Parris-Tech-Services</option><option value="joshualparris">joshualparris</option><option value="joshuaparris-max">joshuaparris-max</option><option value="joshuaparrisdadlan-stack">joshuaparrisdadlan-stack</option><option value="parristechservices-prog">parristechservices-prog</option><option value="parristechservices1-beep">parristechservices1-beep</option></select>
+      </label>
+      <label>
+        <span class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Category</span>
+        <select id="category"><option value="">All categories</option><option value="Archive">Archive</option><option value="Faith">Faith</option><option value="Games">Games</option><option value="Infrastructure">Infrastructure</option><option value="Life &amp; Home">Life &amp; Home</option><option value="Other">Other</option><option value="Research &amp; Learning">Research &amp; Learning</option><option value="Work / DCS">Work / DCS</option></select>
+      </label>
+    </div>
+    <div class="filters" role="group" aria-label="Deployment status">
+      <button class="filter" data-filter="all" aria-pressed="true">Everything <span>167</span></button>
+      <button class="filter" data-filter="live" aria-pressed="false">Live <span>103</span></button>
+      <button class="filter" data-filter="protected" aria-pressed="false">Protected <span>3</span></button>
+      <button class="filter" data-filter="stale" aria-pressed="false">Stale <span>8</span></button>
+      <button class="filter" data-filter="none" aria-pressed="false">No site <span>53</span></button>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <p id="shown" aria-live="polite">Showing 167 of 167</p>
+    <p>Checked 2 December 2026 · live means the URL returned a page, not that the app is good</p>
+  </div>
+
+  <main id="grid" class="grid">
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="3layers parris-tech-services/3layers games three-layer rpg continuity ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>3layers</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Three-Layer RPG Continuity</p>
+  
+  <p class="repo">Parris-Tech-Services/3layers</p>
+  <div class="actions">
+    <a class="button primary" href="https://3layers-puce.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/3layers" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="parristechservices-prog" data-category="Games" data-search="aidungeonmaster parristechservices-prog/aidungeonmaster games partyquest v0 ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>AIDungeonMaster</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> parristechservices-prog</p>
+  <p class="title">PartyQuest V0</p>
+  
+  <p class="repo">parristechservices-prog/AIDungeonMaster</p>
+  <div class="actions">
+    <a class="button primary" href="https://ai-dungeon-master-azure.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/parristechservices-prog/AIDungeonMaster" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="alfie parris-tech-services/alfie games three-layer rpg continuity ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Alfie</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Three-Layer RPG Continuity</p>
+  
+  <p class="repo">Parris-Tech-Services/alfie</p>
+  <div class="actions">
+    <a class="button primary" href="https://3layers-puce.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/alfie" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="anchor flow parris-tech-services/anchorflow other anchorflow ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Anchor Flow</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">AnchorFlow</p>
+  
+  <p class="repo">Parris-Tech-Services/AnchorFlow</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/AnchorFlow/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/AnchorFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="parristechservices-prog" data-category="Other" data-search="anchor flow parristechservices-prog/anchorflow other waypoint — anchor &amp; trail ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Anchor Flow</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> parristechservices-prog</p>
+  <p class="title">Waypoint — Anchor &amp; Trail</p>
+  
+  <p class="repo">parristechservices-prog/AnchorFlow</p>
+  <div class="actions">
+    <a class="button primary" href="https://anchor-flow-five.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/parristechservices-prog/AnchorFlow" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="app factory parris-tech-services/appfactory other appfactory ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>App Factory</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">AppFactory</p>
+  
+  <p class="repo">Parris-Tech-Services/AppFactory</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/AppFactory/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/AppFactory" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="arena parris-tech-services/arena other llm gladiator arena ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Arena</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">LLM Gladiator Arena</p>
+  
+  <p class="repo">Parris-Tech-Services/Arena</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Arena/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Arena" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Games" data-search="ash fallen joshualparris/ashfallen games vite + react + ts ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Ash Fallen</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Vite + React + TS</p>
+  
+  <p class="repo">joshualparris/AshFallen</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/AshFallen/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/AshFallen" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="ashfaller parris-tech-services/ashfaller games ashfaller ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Ashfaller</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">ashfaller</p>
+  
+  <p class="repo">Parris-Tech-Services/ashfaller</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/ashfaller/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ashfaller" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="astra dnd game parris-tech-services/astradndgame games the hollow marches · astra adventures ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Astra Dnd Game</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">The Hollow Marches · Astra Adventures</p>
+  
+  <p class="repo">Parris-Tech-Services/AstraDndGame</p>
+  <div class="actions">
+    <a class="button primary" href="https://astra-dnd-game.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/AstraDndGame" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="awdagaer parris-tech-services/awdagaer other signal beneath ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Awdagaer</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Signal Beneath</p>
+  
+  <p class="repo">Parris-Tech-Services/awdagaer</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/awdagaer/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/awdagaer" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="blackout kitchen parris-tech-services/blackout-kitchen other blackout kitchen — safety audit v2 ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Blackout Kitchen</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Blackout Kitchen — safety audit v2</p>
+  
+  <p class="repo">Parris-Tech-Services/blackout-kitchen</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/blackout-kitchen/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/blackout-kitchen" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="bramblewick parris-tech-services/bramblewick other shadow over bramblewick ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Bramblewick</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Shadow Over Bramblewick</p>
+  
+  <p class="repo">Parris-Tech-Services/bramblewick</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/bramblewick/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/bramblewick" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="breach command parris-tech-services/breach-command games breach command ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Breach Command</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Breach Command</p>
+  
+  <p class="repo">Parris-Tech-Services/breach-command</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/breach-command/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/breach-command" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="buckland blocks parris-tech-services/bucklandblocks games  ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Buckland Blocks</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  
+  <p class="repo">Parris-Tech-Services/BucklandBlocks</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/BucklandBlocks/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/BucklandBlocks" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Games" data-search="buckland blocks demo joshualparris/buckland-blocks-demo games  ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Buckland Blocks Demo</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshualparris</p>
+  
+  
+  <p class="repo">joshualparris/buckland-blocks-demo</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/buckland-blocks-demo/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/buckland-blocks-demo" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="buckland blocks1 parris-tech-services/bucklandblocks1 games  ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Buckland Blocks1</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  
+  <p class="repo">Parris-Tech-Services/BucklandBlocks1</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/BucklandBlocks1/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/BucklandBlocks1" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Other" data-search="campaign copilot joshuaparrisdadlan-stack/campaign-copilot other campaign copilot - d&amp;d 5e session assistant ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Campaign Copilot</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Campaign Copilot - D&amp;D 5e Session Assistant</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/campaign-copilot</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/campaign-copilot/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/campaign-copilot" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="campaign copilot parris-tech-services/campaign-copilot other campaign copilot - d&amp;d 5e session assistant ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Campaign Copilot</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Campaign Copilot - D&amp;D 5e Session Assistant</p>
+  
+  <p class="repo">Parris-Tech-Services/campaign-copilot</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/campaign-copilot/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/campaign-copilot" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="canon rpg parris-tech-services/canonrpg games canon table engine ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Canon RPG</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Canon Table Engine</p>
+  
+  <p class="repo">Parris-Tech-Services/CanonRPG</p>
+  <div class="actions">
+    <a class="button primary" href="https://canon-rpg-api-server.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/CanonRPG" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="carl parris-tech-services/carl games dungeon crawler carl - browser prototype ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Carl</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Dungeon Crawler Carl - Browser Prototype</p>
+  
+  <p class="repo">Parris-Tech-Services/carl</p>
+  <div class="actions">
+    <a class="button primary" href="https://carl-opal.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/carl" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Other" data-search="cheappcslaptops joshualparris/cheappcslaptops other cheap pcs &amp; laptops — dubbo $100 challenge ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Cheappcslaptops</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Cheap PCs &amp; Laptops — Dubbo $100 Challenge</p>
+  
+  <p class="repo">joshualparris/Cheappcslaptops</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/Cheappcslaptops/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/Cheappcslaptops" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Research &amp; Learning" data-search="circular economy dubbo joshualparris/circulareconomydubbo research &amp; learning dubbo circular economy ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Circular Economy Dubbo</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Dubbo Circular Economy</p>
+  
+  <p class="repo">joshualparris/CircularEconomyDubbo</p>
+  <div class="actions">
+    <a class="button primary" href="https://circular-economy-dubbo.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/CircularEconomyDubbo" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="clear core parris-tech-services/clearcore other  ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Clear Core</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  
+  <p class="repo">Parris-Tech-Services/ClearCore</p>
+  <div class="actions">
+    <a class="button primary" href="https://clearcore.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ClearCore" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="dadlan control centre parris-tech-services/dadlancontrolcentre infrastructure dadlan control centre | dadlancontrolcentre ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>DadLAN Control Centre</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">DadLAN Control Centre | DadlanControlCentre</p>
+  
+  <p class="repo">Parris-Tech-Services/DadlanControlCentre</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/DadlanControlCentre/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DadlanControlCentre" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="dcscompanion parris-tech-services/dcscompanion work / dcs dcs companion ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>DCSCompanion</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">DCS Companion</p>
+  
+  <p class="repo">Parris-Tech-Services/DCSCompanion</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/DCSCompanion/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DCSCompanion" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="dcspd parris-tech-services/dcspd work / dcs itprep ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>DCSPD</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">ITPrep</p>
+  
+  <p class="repo">Parris-Tech-Services/DCSPD</p>
+  <div class="actions">
+    <a class="button primary" href="https://dcspd.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DCSPD" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="dcsprep parris-tech-services/dcsprep work / dcs dcsprep ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>DCSPrep</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">DCSPrep</p>
+  
+  <p class="repo">Parris-Tech-Services/DCSPrep</p>
+  <div class="actions">
+    <a class="button primary" href="https://dcs-prep.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DCSPrep" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="dcsprofessional development parris-tech-services/dcsprofessionaldevelopment work / dcs supportops career lab ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>DCSProfessional Development</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">SupportOps Career Lab</p>
+  
+  <p class="repo">Parris-Tech-Services/DCSProfessionalDevelopment</p>
+  <div class="actions">
+    <a class="button primary" href="https://dcs-professional-development.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DCSProfessionalDevelopment" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="delve parris-tech-services/delve games sigil delve ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Delve</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Sigil Delve</p>
+  
+  <p class="repo">Parris-Tech-Services/delve</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/delve/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/delve" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Research &amp; Learning" data-search="dewey converter for librarything joshualparris/dewey-converter-for-librarything research &amp; learning dewey helper for librarything ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Dewey Converter For Librarything</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Dewey Helper for LibraryThing</p>
+  
+  <p class="repo">joshualparris/dewey-converter-for-librarything</p>
+  <div class="actions">
+    <a class="button primary" href="https://dewey-helper.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/dewey-converter-for-librarything" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="dndgame parris-tech-services/dndgame games chronicles of the sword coast ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Dndgame</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Chronicles of the Sword Coast</p>
+  
+  <p class="repo">Parris-Tech-Services/dndgame</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/dndgame/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/dndgame" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="drifter parris-tech-services/drifter games dreadnought drifters ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Drifter</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Dreadnought Drifters</p>
+  
+  <p class="repo">Parris-Tech-Services/drifter</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/drifter/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/drifter" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Research &amp; Learning" data-search="dubbo ewaste joshualparris/dubboewaste research &amp; learning dubbo e-waste field school ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Dubbo Ewaste</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Dubbo E-Waste Field School</p>
+  
+  <p class="repo">joshualparris/DubboEwaste</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/DubboEwaste/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/DubboEwaste" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Research &amp; Learning" data-search="dubbozoo joshualparris/dubbozoo research &amp; learning dubbozoo — wildlife, with receipts. ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Dubbozoo</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Dubbozoo — Wildlife, with receipts.</p>
+  
+  <p class="repo">joshualparris/Dubbozoo</p>
+  <div class="actions">
+    <a class="button primary" href="https://dubbozoo-research.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/Dubbozoo" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="echo parris-tech-services/echo games echo vault ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Echo</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">ECHO VAULT</p>
+  
+  <p class="repo">Parris-Tech-Services/Echo</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Echo/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Echo" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="eleven realms parris-tech-services/eleven-realms games eleven realms ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Eleven Realms</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Eleven Realms</p>
+  
+  <p class="repo">Parris-Tech-Services/Eleven-Realms</p>
+  <div class="actions">
+    <a class="button primary" href="https://realms-bay.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Eleven-Realms" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Research &amp; Learning" data-search="elodin deep lore parris-tech-services/elodin-deep-lore research &amp; learning kingkiller lore atlas ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Elodin Deep Lore</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Kingkiller Lore Atlas</p>
+  
+  <p class="repo">Parris-Tech-Services/elodin-deep-lore</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/elodin-deep-lore/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/elodin-deep-lore" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="elodin deep lore parris-tech-services/elodindeeplore games elodin deep lore ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Elodin Deep Lore</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Elodin Deep Lore</p>
+  
+  <p class="repo">Parris-Tech-Services/ElodinDeepLore</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/ElodinDeepLore/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ElodinDeepLore" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="exams app parris-tech-services/examsapp work / dcs csu exam supervisor | dubbo quick reference ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Exams App</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">CSU Exam Supervisor | Dubbo Quick Reference</p>
+  
+  <p class="repo">Parris-Tech-Services/ExamsApp</p>
+  <div class="actions">
+    <a class="button primary" href="https://exams-app-nine.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ExamsApp" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Archive" data-search="exitbackup parris-tech-services/exitbackup archive don't panic — a hitchhiker's rpg ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Exitbackup</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Archive <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Don't Panic — A Hitchhiker's RPG</p>
+  
+  <p class="repo">Parris-Tech-Services/exitbackup</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/exitbackup/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/exitbackup" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Faith" data-search="faith hub parris-tech-services/faithhub faith faithhub — rule of life companion ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Faith Hub</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Faith <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">FaithHub — Rule of Life Companion</p>
+  
+  <p class="repo">Parris-Tech-Services/FaithHub</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/FaithHub/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/FaithHub" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="field notes parris-tech-services/fieldnotes work / dcs it support field notes ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Field Notes</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">IT Support Field Notes</p>
+  
+  <p class="repo">Parris-Tech-Services/FieldNotes</p>
+  <div class="actions">
+    <a class="button primary" href="https://field-notes-two.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/FieldNotes" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Research &amp; Learning" data-search="furmark history parris-tech-services/furmark-history research &amp; learning gpu benchmark lore — furmark, superposition, 3dmark ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Furmark History</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">GPU Benchmark Lore — FurMark, Superposition, 3DMark</p>
+  
+  <p class="repo">Parris-Tech-Services/furmark-history</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/furmark-history/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/furmark-history" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="games joshuaparrisdadlan-stack/games games game of thrones rpg ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Games</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Game of Thrones RPG</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/Games</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/Games/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/Games" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="parristechservices-prog" data-category="Work / DCS" data-search="interview parristechservices-prog/interview work / dcs interview mission control ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Interview</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> parristechservices-prog</p>
+  <p class="title">Interview Mission Control</p>
+  
+  <p class="repo">parristechservices-prog/interview</p>
+  <div class="actions">
+    <a class="button primary" href="https://interview-ten-wine.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/parristechservices-prog/interview" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="parristechservices-prog" data-category="Work / DCS" data-search="interview2 parristechservices-prog/interview2 work / dcs interview mission control ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Interview2</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> parristechservices-prog</p>
+  <p class="title">Interview Mission Control</p>
+  
+  <p class="repo">parristechservices-prog/interview2</p>
+  <div class="actions">
+    <a class="button primary" href="https://interview2-six.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/parristechservices-prog/interview2" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Research &amp; Learning" data-search="josh books online parris-tech-services/joshbooksonline research &amp; learning bookshelf ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Josh Books Online</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">BookShelf</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshBooksOnline</p>
+  <div class="actions">
+    <a class="button primary" href="https://josh-books-online.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshBooksOnline" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="josh fire awareness parris-tech-services/joshfireawareness other joshfireawareness - australian fire safety ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Josh Fire Awareness</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">JoshFireAwareness - Australian Fire Safety</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshFireAwareness</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshFireAwareness/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshFireAwareness" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="josh nfcaudio parris-tech-services/joshnfcaudio other nfc audio player — browser yoto ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Josh NFCAudio</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">NFC Audio Player — Browser Yoto</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshNFCAudio</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshNFCAudio/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshNFCAudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="josh os stage0 parris-tech-services/joshos-stage0 other josh os ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Josh OS Stage0</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Josh OS</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshOS-Stage0</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshOS-Stage0/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshOS-Stage0" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="joshcards parris-tech-services/joshcards games joshcards — card catalogue ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>JoshCards</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">JoshCards — Card Catalogue</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshCards</p>
+  <div class="actions">
+    <a class="button primary" href="https://josh-cards-gamma.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshCards" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="joshchess parris-tech-services/joshchess games joshchess ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>JoshChess</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">JoshChess</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshChess</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshChess/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshChess" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Life &amp; Home" data-search="joshcoach parris-tech-services/joshcoach life &amp; home joshcoach — a gentle daily micro-coach ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>JoshCoach</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">JoshCoach — a gentle daily micro-coach</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshCoach</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshCoach/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshCoach" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="joshplatform parris-tech-services/joshplatform infrastructure joshplatform — mini app platform ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>JoshPlatform</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">JoshPlatform — Mini App Platform</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshPlatform</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshPlatform/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshPlatform" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="joshrs parris-tech-services/joshrs other joshrs — play the real 2004scape ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>JoshRS</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">JoshRS — Play the real 2004Scape</p>
+  
+  <p class="repo">Parris-Tech-Services/JoshRS</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/JoshRS/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshRS" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="kaseya field ops parris-tech-services/kaseyafieldops work / dcs kaseya-field-ops ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Kaseya Field Ops</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">kaseya-field-ops</p>
+  
+  <p class="repo">Parris-Tech-Services/KaseyaFieldOps</p>
+  <div class="actions">
+    <a class="button primary" href="https://kaseya-field-ops.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/KaseyaFieldOps" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="lantern road parris-tech-services/lantern-road games lantern road ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Lantern Road</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Lantern Road</p>
+  
+  <p class="repo">Parris-Tech-Services/lantern-road</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/lantern-road/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/lantern-road" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="lets play dnd joshuaparrisdadlan-stack/letsplaydnd games classic d&amp;d 5e text adventure ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Lets Play Dnd</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Classic D&amp;D 5e Text Adventure</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/LetsPlayDnd</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/LetsPlayDnd/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/LetsPlayDnd" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="life hub parris-tech-services/lifehub games the fellowship quest - a lord of the rings rpg ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Life Hub</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">The Fellowship Quest - A Lord of the Rings RPG</p>
+  
+  <p class="repo">Parris-Tech-Services/LifeHub</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/LifeHub/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/LifeHub" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="lifehubdashboard parris-tech-services/lifehubdashboard games lifehub dashboard ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Lifehubdashboard</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">LifeHub Dashboard</p>
+  
+  <p class="repo">Parris-Tech-Services/lifehubdashboard</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/lifehubdashboard/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/lifehubdashboard" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="llm parris-tech-services/llm other llm gladiator arena ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>LLM</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">LLM Gladiator Arena</p>
+  
+  <p class="repo">Parris-Tech-Services/llm</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/llm/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/llm" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Research &amp; Learning" data-search="lore parris-tech-services/lore research &amp; learning dreadnought drifters ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Lore</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Dreadnought Drifters</p>
+  
+  <p class="repo">Parris-Tech-Services/lore</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/lore/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/lore" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="marsh parris-tech-services/marsh games grey march: lanterns of sanctum ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Marsh</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Grey March: Lanterns of Sanctum</p>
+  
+  <p class="repo">Parris-Tech-Services/Marsh</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Marsh/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Marsh" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="midnight line parris-tech-services/midnight-line games the midnight line — vertical slice ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Midnight Line</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">The Midnight Line — Vertical Slice</p>
+  
+  <p class="repo">Parris-Tech-Services/Midnight-Line</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Midnight-Line/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Midnight-Line" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="myrtle creek nursery parris-tech-services/myrtle-creek-nursery other myrtle creek nursery ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Myrtle Creek Nursery</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Myrtle Creek Nursery</p>
+  
+  <p class="repo">Parris-Tech-Services/myrtle-creek-nursery</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/myrtle-creek-nursery/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/myrtle-creek-nursery" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="mysterious depths joshuaparrisdadlan-stack/mysteriousdepths games mysterious depths — enhanced ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Mysterious Depths</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Mysterious Depths — Enhanced</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/MysteriousDepths</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/MysteriousDepths/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/MysteriousDepths" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="neath bound parris-tech-services/neathbound games neathbound | a city beneath ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Neath Bound</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">NeathBound | A City Beneath</p>
+  
+  <p class="repo">Parris-Tech-Services/NeathBound</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/NeathBound/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/NeathBound" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="nebula dice browser parris-tech-services/nebuladice-browser other nebula dice hud ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Nebula Dice Browser</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Nebula Dice HUD</p>
+  
+  <p class="repo">Parris-Tech-Services/NebulaDice-Browser</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/NebulaDice-Browser/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/NebulaDice-Browser" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="newfileqqqwertuhvgjkk py parris-tech-services/newfileqqqwertuhvgjkk.py other random music / podcast redirect ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Newfileqqqwertuhvgjkk Py</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Random Music / Podcast Redirect</p>
+  
+  <p class="repo">Parris-Tech-Services/newfileqqqwertuhvgjkk.py</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/newfileqqqwertuhvgjkk.py/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/newfileqqqwertuhvgjkk.py" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="null joshuaparrisdadlan-stack/null games null — rope &amp; silence (text adventure) ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Null</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">NULL — Rope &amp; Silence (Text Adventure)</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/Null</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/Null/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/Null" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="org scape joshuaparrisdadlan-stack/orgscape games orgscape: the infinite office ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Org Scape</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">ORGSCAPE: The Infinite Office</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/OrgScape</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/OrgScape/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/OrgScape" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="parrispiano parris-tech-services/parrispiano games parris piano hub ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>ParrisPiano</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Parris Piano Hub</p>
+  
+  <p class="repo">Parris-Tech-Services/ParrisPiano</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-piano.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ParrisPiano" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="party ai joshuaparrisdadlan-stack/partyai games partyquest v0 ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Party AI</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">PartyQuest V0</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/PartyAI</p>
+  <div class="actions">
+    <a class="button primary" href="https://party-ai-mu.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/PartyAI" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="power app parris-tech-services/powerapp other powerapp ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Power App</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">PowerApp</p>
+  
+  <p class="repo">Parris-Tech-Services/PowerApp</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/PowerApp/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/PowerApp" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="random play parris-tech-services/random-play other random-play — surprise me ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Random Play</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">random-play — Surprise Me</p>
+  
+  <p class="repo">Parris-Tech-Services/random-play</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/random-play/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/random-play" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Life &amp; Home" data-search="repo town desktop joshualparris/repotown-desktop life &amp; home repository town 3d ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Repo Town Desktop</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Repository Town 3D</p>
+  
+  <p class="repo">joshualparris/RepoTown-Desktop</p>
+  <div class="actions">
+    <a class="button primary" href="https://repotown-desktop-preview.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/RepoTown-Desktop" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Life &amp; Home" data-search="repository town joshualparris/repository-town life &amp; home repository town 3d ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Repository Town</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Repository Town 3D</p>
+  
+  <p class="repo">joshualparris/repository-town</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/repository-town/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/repository-town" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Life &amp; Home" data-search="repository town parris-tech-services/repository-town life &amp; home repository town 3d ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Repository Town</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Repository Town 3D</p>
+  
+  <p class="repo">Parris-Tech-Services/Repository-town</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Repository-town/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Repository-town" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Life &amp; Home" data-search="repository town playtest parris-tech-services/repository-town-playtest life &amp; home repository town has one main home ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Repository Town Playtest</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Repository Town has one main home</p>
+  
+  <p class="repo">Parris-Tech-Services/Repository-town-playtest</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Repository-town-playtest/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Repository-town-playtest" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="republic of parristan parris-tech-services/republicofparristan other public gazette · republic of parristan gazette ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Republic Of Parristan</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Public Gazette · Republic of Parristan Gazette</p>
+  
+  <p class="repo">Parris-Tech-Services/RepublicOfParristan</p>
+  <div class="actions">
+    <a class="button primary" href="https://republic-of-parristan.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/RepublicOfParristan" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="rothfuss kkc adventure parris-tech-services/rothfuss-kkc-adventure games kkc adventure ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Rothfuss Kkc Adventure</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">KKC Adventure</p>
+  
+  <p class="repo">Parris-Tech-Services/rothfuss-kkc-adventure</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/rothfuss-kkc-adventure/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/rothfuss-kkc-adventure" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="rothfuss maps parris-tech-services/rothfussmaps games university map project | rothfussmaps ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Rothfuss Maps</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">University Map Project | RothfussMaps</p>
+  
+  <p class="repo">Parris-Tech-Services/RothfussMaps</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/RothfussMaps/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/RothfussMaps" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Infrastructure" data-search="runescape fedora crash doctor joshualparris/runescapefedoracrashdoctor infrastructure wildy — a three-minute wilderness arcade ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Runescape Fedora Crash Doctor</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">WILDY — a three-minute Wilderness arcade</p>
+  
+  <p class="repo">joshualparris/RunescapeFedoraCrashDoctor</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/RunescapeFedoraCrashDoctor/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/RunescapeFedoraCrashDoctor" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="schism parris-tech-services/schism games schism codex ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Schism</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Schism Codex</p>
+  
+  <p class="repo">Parris-Tech-Services/schism</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/schism/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/schism" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="simple rpg joshuaparrisdadlan-stack/simplerpg games simplerpg by joshualparris ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Simple RPG</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">SimpleRPG by joshualparris</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/SimpleRPG</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.itch.io/simplerpg" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/SimpleRPG" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Other" data-search="skills parris-tech-services/skills other skills ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Skills</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">skills</p>
+  
+  <p class="repo">Parris-Tech-Services/skills</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/skills/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/skills" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="star haven parris-tech-services/starhaven games starhaven — a star wars text rpg ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Star Haven</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">StarHaven — A Star Wars Text RPG</p>
+  
+  <p class="repo">Parris-Tech-Services/StarHaven</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/StarHaven/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/StarHaven" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="sword coast parris-tech-services/swordcoast games chronicles of the sword coast ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Sword Coast</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Chronicles of the Sword Coast</p>
+  
+  <p class="repo">Parris-Tech-Services/SwordCoast</p>
+  <div class="actions">
+    <a class="button primary" href="https://sword-coast.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/SwordCoast" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="text game parris-tech-services/textgame games textgame — signal at black ridge ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Text Game</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">TextGame — Signal at Black Ridge</p>
+  
+  <p class="repo">Parris-Tech-Services/TextGame</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/TextGame/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/TextGame" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Games" data-search="the consultancy beneath joshualparris/the-consultancy-beneath games lovable app ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>The Consultancy Beneath</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Lovable App</p>
+  
+  <p class="repo">joshualparris/the-consultancy-beneath</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/the-consultancy-beneath/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/the-consultancy-beneath" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="the consultancy beneath joshuaparrisdadlan-stack/the-consultancy-beneath games lovable app ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>The Consultancy Beneath</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Lovable App</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/the-consultancy-beneath</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/the-consultancy-beneath/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/the-consultancy-beneath" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshualparris" data-category="Other" data-search="the undercity joshualparris/theundercity other the undercity · a city that remembers ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>The Undercity</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">The Undercity · A city that remembers</p>
+  
+  <p class="repo">joshualparris/theUndercity</p>
+  <div class="actions">
+    <a class="button primary" href="https://the-undercity.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/theUndercity" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="wastes courier roguelike parris-tech-services/wastes-courier-roguelike games wastes courier ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Wastes Courier Roguelike</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Wastes Courier</p>
+  
+  <p class="repo">Parris-Tech-Services/wastes-courier-roguelike</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/wastes-courier-roguelike/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/wastes-courier-roguelike" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Life &amp; Home" data-search="waypoint parris-tech-services/waypoint life &amp; home waypoint — from overwhelm to one next step ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Waypoint</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Waypoint — from overwhelm to one next step</p>
+  
+  <p class="repo">Parris-Tech-Services/Waypoint</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Waypoint/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Waypoint" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="parristechservices-prog" data-category="Life &amp; Home" data-search="waypoint parristechservices-prog/waypoint life &amp; home waypoint ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Waypoint</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> parristechservices-prog</p>
+  <p class="title">Waypoint</p>
+  
+  <p class="repo">parristechservices-prog/Waypoint</p>
+  <div class="actions">
+    <a class="button primary" href="https://waypoint-azure.vercel.app/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/parristechservices-prog/Waypoint" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="whirring wilderness joshuaparrisdadlan-stack/whirringwilderness games whispering wilds ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Whirring Wilderness</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Whispering Wilds</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/WhirringWilderness</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/WhirringWilderness/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/WhirringWilderness" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="whirring wilderness parris-tech-services/whirringwilderness games whispering wilds ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Whirring Wilderness</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Whispering Wilds</p>
+  
+  <p class="repo">Parris-Tech-Services/WhirringWilderness</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/WhirringWilderness/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/WhirringWilderness" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="whispering wilds joshuaparrisdadlan-stack/whispering-wilds games whispering wilds ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Whispering Wilds</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Whispering Wilds</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/whispering-wilds</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/whispering-wilds/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/whispering-wilds" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="whispering wilds parris-tech-services/whispering-wilds games whispering wilds ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Whispering Wilds</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Whispering Wilds</p>
+  
+  <p class="repo">Parris-Tech-Services/whispering-wilds</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/whispering-wilds/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/whispering-wilds" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="whispering wilds reloaded joshuaparrisdadlan-stack/whisperingwildsreloaded games whispering wilds reloaded ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Whispering Wilds Reloaded</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Whispering Wilds Reloaded</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/WhisperingWildsReloaded</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/WhisperingWildsReloaded/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/WhisperingWildsReloaded" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="whispering wilds test joshuaparrisdadlan-stack/whispering-wilds-test games whispering wilds ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Whispering Wilds Test</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Whispering Wilds</p>
+  
+  <p class="repo">joshuaparrisdadlan-stack/whispering-wilds-test</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/whispering-wilds-test/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/whispering-wilds-test" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="live" data-owner="Parris-Tech-Services" data-category="Games" data-search="wild2 parris-tech-services/wild2 games wild2 — the last dragonborn ">
+  <div class="card-head">
+    <span class="dot live" aria-hidden="true"></span>
+    <h2>Wild2</h2>
+    <span class="badge live">Live</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Wild2 — The Last Dragonborn</p>
+  
+  <p class="repo">Parris-Tech-Services/Wild2</p>
+  <div class="actions">
+    <a class="button primary" href="https://parris-tech-services.github.io/Wild2/" target="_blank" rel="noopener noreferrer">Open<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Wild2" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="protected" data-owner="joshualparris" data-category="Life &amp; Home" data-search="joshhub joshualparris/joshhub life &amp; home login – vercel deployment protection or sign-in required.">
+  <div class="card-head">
+    <span class="dot protected" aria-hidden="true"></span>
+    <h2>JoshHub</h2>
+    <span class="badge protected">Protected</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Login – Vercel</p>
+  <p class="note">Deployment protection or sign-in required.</p>
+  <p class="repo">joshualparris/JoshHub</p>
+  <div class="actions">
+    <a class="button primary" href="https://josh-hub-two.vercel.app/dashboard/" target="_blank" rel="noopener noreferrer">Sign in<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/JoshHub" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="protected" data-owner="joshuaparrisdadlan-stack" data-category="Life &amp; Home" data-search="joshhub joshuaparrisdadlan-stack/joshhub life &amp; home login – vercel deployment protection or sign-in required.">
+  <div class="card-head">
+    <span class="dot protected" aria-hidden="true"></span>
+    <h2>JoshHub</h2>
+    <span class="badge protected">Protected</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Login – Vercel</p>
+  <p class="note">Deployment protection or sign-in required.</p>
+  <p class="repo">joshuaparrisdadlan-stack/JoshHub</p>
+  <div class="actions">
+    <a class="button primary" href="https://josh-hub-two.vercel.app/dashboard/" target="_blank" rel="noopener noreferrer">Sign in<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/JoshHub" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="protected" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="work planner parris-tech-services/workplanner work / dcs login – vercel deployment protection or sign-in required.">
+  <div class="card-head">
+    <span class="dot protected" aria-hidden="true"></span>
+    <h2>Work Planner</h2>
+    <span class="badge protected">Protected</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  <p class="title">Login – Vercel</p>
+  <p class="note">Deployment protection or sign-in required.</p>
+  <p class="repo">Parris-Tech-Services/WorkPlanner</p>
+  <div class="actions">
+    <a class="button primary" href="https://work-planner-nine.vercel.app/" target="_blank" rel="noopener noreferrer">Sign in<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/WorkPlanner" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="buckland game joshuaparrisdadlan-stack/bucklandgame games site not found &amp;middot; github pages last probe returned http 404.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>Buckland Game</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Site not found &amp;middot; GitHub Pages</p>
+  <p class="note">Last probe returned HTTP 404.</p>
+  <p class="repo">joshuaparrisdadlan-stack/BucklandGame</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/BucklandGame/" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/BucklandGame" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshuaparrisdadlan-stack" data-category="Work / DCS" data-search="dcscompanion joshuaparrisdadlan-stack/dcscompanion work / dcs site not found &amp;middot; github pages last probe returned http 404.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>DCSCompanion</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Site not found &amp;middot; GitHub Pages</p>
+  <p class="note">Last probe returned HTTP 404.</p>
+  <p class="repo">joshuaparrisdadlan-stack/DCSCompanion</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparris-max.github.io/DCSCompanion" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/DCSCompanion" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshualparris" data-category="Other" data-search="josh tap app joshualparris/joshtapapp other site not found &amp;middot; github pages last probe returned http 404.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>Josh Tap App</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Site not found &amp;middot; GitHub Pages</p>
+  <p class="note">Last probe returned HTTP 404.</p>
+  <p class="repo">joshualparris/JoshTapApp</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/JoshNFCAudio/" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/JoshTapApp" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshuaparrisdadlan-stack" data-category="Other" data-search="josh tap app joshuaparrisdadlan-stack/joshtapapp other site not found &amp;middot; github pages last probe returned http 404.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>Josh Tap App</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Site not found &amp;middot; GitHub Pages</p>
+  <p class="note">Last probe returned HTTP 404.</p>
+  <p class="repo">joshuaparrisdadlan-stack/JoshTapApp</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/JoshNFCAudio/" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/JoshTapApp" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshualparris" data-category="Life &amp; Home" data-search="joshmemory joshualparris/joshmemory life &amp; home site not found · github pages the github pages url recorded in the october audit returned 404 on 2026-12-02. the repository homepage currently points at repository town.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>JoshMemory</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> joshualparris</p>
+  <p class="title">Site not found · GitHub Pages</p>
+  <p class="note">The GitHub Pages URL recorded in the October audit returned 404 on 2026-12-02. The repository homepage currently points at Repository Town.</p>
+  <p class="repo">joshualparris/JoshMemory</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshualparris.github.io/JoshMemory/" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshualparris/JoshMemory" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshuaparrisdadlan-stack" data-category="Life &amp; Home" data-search="joshmemory joshuaparrisdadlan-stack/joshmemory life &amp; home site not found · github pages the repository homepage points at repository town; its own github pages url returned 404 on 2026-12-02.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>JoshMemory</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Life &amp; Home <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Site not found · GitHub Pages</p>
+  <p class="note">The repository homepage points at Repository Town; its own GitHub Pages URL returned 404 on 2026-12-02.</p>
+  <p class="repo">joshuaparrisdadlan-stack/JoshMemory</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparrisdadlan-stack.github.io/JoshMemory/" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/JoshMemory" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="Parris-Tech-Services" data-category="Games" data-search="max parris-tech-services/max games  last probe returned http 503.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>Max</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">Last probe returned HTTP 503.</p>
+  <p class="repo">Parris-Tech-Services/Max</p>
+  <div class="actions">
+    <a class="button primary" href="https://josh-hub-96no.vercel.app/games/max/index.html" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Max" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="stale" data-owner="joshuaparrisdadlan-stack" data-category="Games" data-search="wild2 joshuaparrisdadlan-stack/wild2 games site not found &amp;middot; github pages last probe returned http 404.">
+  <div class="card-head">
+    <span class="dot stale" aria-hidden="true"></span>
+    <h2>Wild2</h2>
+    <span class="badge stale">Stale</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshuaparrisdadlan-stack</p>
+  <p class="title">Site not found &amp;middot; GitHub Pages</p>
+  <p class="note">Last probe returned HTTP 404.</p>
+  <p class="repo">joshuaparrisdadlan-stack/Wild2</p>
+  <div class="actions">
+    <a class="button primary" href="https://joshuaparris-max.github.io/WhirringWilderness/" target="_blank" rel="noopener noreferrer">Check<span aria-hidden="true"> ↗</span></a>
+    <a class="button" href="https://github.com/joshuaparrisdadlan-stack/Wild2" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="a parris-tech-services/a other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>A</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/a</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/a" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="action1 parris-tech-services/action1 infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Action1</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Action1</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Action1" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="aetheria parris-tech-services/aetheria games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Aetheria</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Aetheria</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Aetheria" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="agent check parris-tech-services/agentcheck infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Agent Check</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/AgentCheck</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/AgentCheck" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="analog parris-tech-services/analog other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Analog</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/analog</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/analog" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="anti slop parris-tech-services/antislop infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Anti Slop</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/AntiSlop</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/AntiSlop" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="autopatch windows parris-tech-services/autopatch-windows infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Autopatch Windows</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/autopatch-windows</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/autopatch-windows" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="avance subnetting lab parris-tech-services/avancesubnettinglab work / dcs  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Avance Subnetting Lab</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/AvanceSubnettingLab</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/AvanceSubnettingLab" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="parristechservices1-beep" data-category="Other" data-search="campaign copilot parristechservices1-beep/campaign-copilot other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Campaign Copilot</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> parristechservices1-beep</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">parristechservices1-beep/campaign-copilot</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/parristechservices1-beep/campaign-copilot" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="chat gptimprovement parris-tech-services/chatgptimprovement- other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Chat GPTImprovement</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/chatGPTImprovement-</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/chatGPTImprovement-" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="chronos parris-tech-services/chronos infrastructure  internal frontend recorded in the repo; deliberately not a public site.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Chronos</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">Internal frontend recorded in the repo; deliberately not a public site.</p>
+  <p class="repo">Parris-Tech-Services/chronos</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/chronos" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="dadlan subnetting scenarios parris-tech-services/dadlansubnettingscenarios infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>DadLAN Subnetting Scenarios</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/DadlanSubnettingScenarios</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DadlanSubnettingScenarios" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="dcspd vlsmstudio parris-tech-services/dcspd-vlsmstudio work / dcs  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>DCSPD VLSMStudio</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/DCSPD-VLSMStudio</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DCSPD-VLSMStudio" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="dcssubnetting retrieval parris-tech-services/dcssubnettingretrieval work / dcs  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>DCSSubnetting Retrieval</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/DCSSubnettingRetrieval</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DCSSubnettingRetrieval" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="dinner decider parris-tech-services/dinner-decider other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Dinner Decider</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Dinner-Decider</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Dinner-Decider" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="disk cleanup audit parris-tech-services/diskcleanupaudit infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Disk Cleanup Audit</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/DiskCleanupAudit</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DiskCleanupAudit" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="dubbo sdr parris-tech-services/dubbosdr other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Dubbo SDR</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/DubboSDR</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/DubboSDR" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="eleven realms parris-tech-services/elevenrealms games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Eleven Realms</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/ElevenRealms</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ElevenRealms" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="energyquest parris-tech-services/energyquest games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Energyquest</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/energyquest</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/energyquest" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="epubtranslate parris-tech-services/epubtranslate other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Epubtranslate</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/epubtranslate</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/epubtranslate" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="exchange lab manager parris-tech-services/exchangelabmanager other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Exchange Lab Manager</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/ExchangeLabManager</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ExchangeLabManager" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="fedora crash doctor parris-tech-services/fedoracrashdoctor infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Fedora Crash Doctor</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/FedoraCrashDoctor</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/FedoraCrashDoctor" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="forge grid parris-tech-services/forgegrid infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Forge Grid</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/ForgeGrid</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/ForgeGrid" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="game booster parris-tech-services/game-booster games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Game Booster</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Game-Booster</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Game-Booster" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="hermes control parris-tech-services/hermescontrol infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Hermes Control</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/HermesControl</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/HermesControl" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="hprobooktroubleshoot parris-tech-services/hprobooktroubleshoot infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Hprobooktroubleshoot</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/hprobooktroubleshoot</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/hprobooktroubleshoot" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshuaparris-max" data-category="Other" data-search="ideas joshuaparris-max/ideas other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Ideas</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshuaparris-max</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshuaparris-max/ideas</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshuaparris-max/ideas" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="josh bios parris-tech-services/joshbios other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Josh BIOS</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/JoshBIOS</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshBIOS" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Research &amp; Learning" data-search="josh reading parris-tech-services/joshreading research &amp; learning  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Josh Reading</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/joshReading</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/joshReading" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="parristechservices1-beep" data-category="Other" data-search="josh tap app parristechservices1-beep/joshtapapp other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Josh Tap App</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> parristechservices1-beep</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">parristechservices1-beep/JoshTapApp</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/parristechservices1-beep/JoshTapApp" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="joshhorses parris-tech-services/joshhorses other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>JoshHorses</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/JoshHorses</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/JoshHorses" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshuaparris-max" data-category="Other" data-search="joshos joshuaparris-max/joshos other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>JoshOS</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshuaparris-max</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshuaparris-max/JoshOS</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshuaparris-max/JoshOS" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="llm chess arena parris-tech-services/llm-chess-arena games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>LLM Chess Arena</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/llm-chess-arena</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/llm-chess-arena" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="llm chess arena1 parris-tech-services/llm-chess-arena1 games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>LLM Chess Arena1</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Llm-chess-arena1</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Llm-chess-arena1" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="llmaccountability parris-tech-services/llmaccountability infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>LLMAccountability</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/LLMAccountability</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/LLMAccountability" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="migration parris-tech-services/migration infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Migration</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/migration</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/migration" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshualparris" data-category="Other" data-search="natter joshualparris/natter other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Natter</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshualparris</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshualparris/natter</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshualparris/natter" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="ned josh collab parris-tech-services/nedjoshcollab other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Ned Josh Collab</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/NedJoshCollab</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/NedJoshCollab" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="next js expert parris-tech-services/nextjs-expert other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Next JS Expert</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/NextJS-Expert</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/NextJS-Expert" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshualparris" data-category="Other" data-search="nswutilities joshualparris/nswutilities other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>NSWutilities</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshualparris</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshualparris/NSWutilities</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshualparris/NSWutilities" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshualparris" data-category="Games" data-search="open world rpg research joshualparris/open-world-rpg-research games  no public deployment recorded. game-design npc-dialogue open-world research rpg video-games">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Open World RPG Research</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshualparris</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshualparris/open-world-rpg-research</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshualparris/open-world-rpg-research" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="openclaw workspace parris-tech-services/openclaw-workspace work / dcs  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Openclaw Workspace</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/openclaw-workspace</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/openclaw-workspace" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Research &amp; Learning" data-search="pdfresearch parris-tech-services/pdfresearch research &amp; learning  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Pdfresearch</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/pdfresearch</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/pdfresearch" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Other" data-search="prompt linker parris-tech-services/prompt-linker other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Prompt Linker</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Prompt-Linker</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Prompt-Linker" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="repoclean parris-tech-services/repoclean infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Repoclean</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/repoclean</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/repoclean" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshualparris" data-category="Research &amp; Learning" data-search="rs sdk joshualparris/rs-sdk research &amp; learning  upstream sdk site; not a personal deployment.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Rs SDK</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Research &amp; Learning <span aria-hidden="true">·</span> joshualparris</p>
+  
+  <p class="note">Upstream SDK site; not a personal deployment.</p>
+  <p class="repo">joshualparris/rs-sdk</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshualparris/rs-sdk" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Games" data-search="serenity keep flying parris-tech-services/serenity-keep-flying games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Serenity Keep Flying</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Serenity-Keep-Flying</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Serenity-Keep-Flying" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="parristechservices1-beep" data-category="Other" data-search="test parristechservices1-beep/test other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Test</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> parristechservices1-beep</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">parristechservices1-beep/Test</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/parristechservices1-beep/Test" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="transfer parris-tech-services/transfer infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Transfer</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Transfer</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Transfer" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Infrastructure" data-search="troubleshoot parris-tech-services/troubleshoot infrastructure  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Troubleshoot</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Infrastructure <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/troubleshoot</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/troubleshoot" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshualparris" data-category="Games" data-search="whispering wilds joshualparris/whispering-wilds games  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Whispering Wilds</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Games <span aria-hidden="true">·</span> joshualparris</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshualparris/Whispering-Wilds</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshualparris/Whispering-Wilds" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="Parris-Tech-Services" data-category="Work / DCS" data-search="work parris-tech-services/work work / dcs  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Work</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Work / DCS <span aria-hidden="true">·</span> Parris-Tech-Services</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">Parris-Tech-Services/Work</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/Parris-Tech-Services/Work" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+<article class="card" data-status="none" data-owner="joshualparris" data-category="Other" data-search="yeoval aged care joshualparris/yeovalagedcare other  no public deployment recorded.">
+  <div class="card-head">
+    <span class="dot none" aria-hidden="true"></span>
+    <h2>Yeoval Aged Care</h2>
+    <span class="badge none">No site</span>
+  </div>
+  <p class="meta">Other <span aria-hidden="true">·</span> joshualparris</p>
+  
+  <p class="note">No public deployment recorded.</p>
+  <p class="repo">joshualparris/YeovalAgedCare</p>
+  <div class="actions">
+    <span class="button disabled">No public site</span>
+    <a class="button" href="https://github.com/joshualparris/YeovalAgedCare" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </div>
+</article>
+  </main>
+  <div id="empty" class="empty" hidden>Nothing matches that search.</div>
+
+  <footer>
+    <p>Generated from the canonical JoshHub Estate index. Repository names and URLs are public identifiers; private and sensitive projects are not listed here.</p>
+    <p><a href="https://github.com/joshualparris/JoshMemory">JoshMemory source</a> · <a href="https://github.com/Parris-Tech-Services/JoshHub">JoshHub canonical source</a></p>
+  </footer>
+</div>
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var filter = 'all';
+  var q = document.getElementById('q');
+  var owner = document.getElementById('owner');
+  var category = document.getElementById('category');
+  var shown = document.getElementById('shown');
+  var empty = document.getElementById('empty');
+  var grid = document.getElementById('grid');
+
+  function apply() {
+    var term = q.value.trim().toLowerCase();
+    var count = 0;
+    cards.forEach(function (card) {
+      var ok = true;
+      if (filter === 'none') ok = card.dataset.status === 'none';
+      else if (filter !== 'all') ok = card.dataset.status === filter;
+      if (ok && owner.value) ok = card.dataset.owner === owner.value;
+      if (ok && category.value) ok = card.dataset.category === category.value;
+      if (ok && term) ok = card.dataset.search.indexOf(term) !== -1;
+      card.hidden = !ok;
+      if (ok) count += 1;
+    });
+    shown.textContent = 'Showing ' + count + ' of ' + cards.length;
+    empty.hidden = count !== 0;
+    grid.hidden = count === 0;
+  }
+
+  q.addEventListener('input', apply);
+  owner.addEventListener('change', apply);
+  category.addEventListener('change', apply);
+  document.querySelectorAll('.filter').forEach(function (button) {
+    button.addEventListener('click', function () {
+      filter = button.dataset.filter;
+      document.querySelectorAll('.filter').forEach(function (other) {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      apply();
+    });
+  });
+})();
+</script>
+</body>
+</html>
