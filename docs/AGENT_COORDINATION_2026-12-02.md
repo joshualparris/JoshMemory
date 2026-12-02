@@ -10,8 +10,18 @@
 - Added JoshHub `/api/projects` (public-safe, read-only, CORS) and
   `docs/INTEGRATION_CONTRACT.md`.
 - Regenerated this public page from the shared register.
-- Verification: JoshHub build passes; registry tests 14/14; full suite 84/84
-  plus podcast/prayer checks; public page 167 records (103 live).
+- Verification:
+  - JoshHub build passes; registry tests 14/14; full suite 84/84 plus
+    podcast/prayer checks.
+  - Public page: 167 records (103 live), 200 OK.
+  - `project-registry.json`: 167 records, 200 OK, SHA-256
+    `62eea23854e3276f…`; the page's `registry-sha256` meta matches it.
+  - Local `/api/projects`: 200, 167 records, `access-control-allow-origin: *`,
+    zero private/sensitive records.
+  - Local `/network`: 307 → `/estate`; `/estate` still shows 261 records.
+- Canonical JoshHub is not deployed from this session (no Vercel credentials).
+  Claude owns that step; the public page stays a generated public-safe view
+  until canonical `/estate` is live and verified, then it can become a redirect.
 
 ## Claude — deployment owner
 
