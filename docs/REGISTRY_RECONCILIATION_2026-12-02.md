@@ -43,8 +43,11 @@ newer repositories.
 - The **261** current records are not a contradiction of the **233** historical
   rows. They measure different scopes: historical triage rows versus current
   owned repositories.
-- The 69 `[restricted]` historical rows still need a private mapping; the public
-  triage CSV deliberately does not identify them.
+- A private mapping pass resolved **64 of the 69** `[restricted]` rows by joining
+  the historical `town_grid` to the unique `coordinate` in
+  `repository-town.json`. All 64 mapped repositories are already present in the
+  current register, so no new records were needed. Five `RT-U0xx` rows have no
+  grid and remain unresolved.
 - The 3 external `topsecretcheese-del/*` repositories should be recorded as
   external references only.
 - The 100 newer records are real current projects and should remain in the
@@ -52,8 +55,8 @@ newer repositories.
 
 ## Remaining JH-UNIFY-07 work
 
-1. Map the 69 restricted historical rows against the private overlay using a
-   private mapping, not the public CSV.
+1. Resolve the five unresolved `RT-U0xx` restricted rows from an owner-approved
+   private source; do not guess a repository.
 2. Add provider aliases (Vercel project, GitHub Pages, Netlify, itch.io) where
    they are known, without duplicating the record.
 3. Record account/provider scope for repositories that cannot be inspected.
