@@ -1,0 +1,40 @@
+name: Public deployment startup audit
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/public-deployment-smoke.yml', 'tools/public-deployment-smoke.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docs/project-registry.json
+            tools/public-deployment-smoke.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - run: npx playwright install chromium
+      - name: Test public URLs in independent desktop and phone browser contexts
+        env:
+          SHARD: ${{ matrix.shard }}
+          SHARDS: '8'
+        run: node tools/public-deployment-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: public-deployment-smoke-${{ matrix.shard }}
+          path: deployment-smoke-results.json
+          retention-days: 7
