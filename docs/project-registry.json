@@ -3541,5 +3541,68 @@
       "partition": "public"
     }
   ],
-  "reviewedAt": "2026-12-02"
+  "reviewedAt": "2026-12-02",
+  "systems": [
+    {
+      "id": "joshhub",
+      "name": "JoshHub",
+      "role": "Canonical application interface",
+      "repo": "Parris-Tech-Services/JoshHub",
+      "repoUrl": "https://github.com/Parris-Tech-Services/JoshHub",
+      "estatePath": "/estate",
+      "apiPath": "/api/projects",
+      "notes": "Single front door. The private overlay and private APIs stay here."
+    },
+    {
+      "id": "joshmemory",
+      "name": "JoshMemory",
+      "role": "Shared knowledge and public project registry",
+      "repo": "joshualparris/JoshMemory",
+      "repoUrl": "https://github.com/joshualparris/JoshMemory",
+      "publicUrl": "https://joshualparris.github.io/JoshMemory/project-registry.json",
+      "notes": "Owns the 167-record public-safe partition."
+    },
+    {
+      "id": "dadlan",
+      "name": "DadLAN Control Centre",
+      "role": "Computer management",
+      "repo": "Parris-Tech-Services/DadlanControlCentre",
+      "repoUrl": "https://github.com/Parris-Tech-Services/DadlanControlCentre",
+      "publicUrl": "https://parris-tech-services.github.io/DadlanControlCentre/",
+      "notes": "Owns fleet status and machine actions. JoshHub may show a read-only view."
+    },
+    {
+      "id": "forgegrid",
+      "name": "ForgeGrid",
+      "role": "Distributed execution",
+      "repo": "Parris-Tech-Services/ForgeGrid",
+      "repoUrl": "https://github.com/Parris-Tech-Services/ForgeGrid",
+      "publicUrl": "https://joshualparris.github.io/ForgeGrid/",
+      "notes": "Manual/on-demand coordinator; workers may be offline by design."
+    },
+    {
+      "id": "antislop",
+      "name": "AntiSlop",
+      "role": "Quality assurance",
+      "repo": "Parris-Tech-Services/AntiSlop",
+      "repoUrl": "https://github.com/Parris-Tech-Services/AntiSlop",
+      "notes": "Owns the shared quality engines and their results."
+    },
+    {
+      "id": "autopatch",
+      "name": "AutoPatch",
+      "role": "Security and maintenance",
+      "repo": "Parris-Tech-Services/autopatch-windows",
+      "repoUrl": "https://github.com/Parris-Tech-Services/autopatch-windows",
+      "notes": "Patching posture and maintenance. No patching action without separate approval."
+    },
+    {
+      "id": "ollama-qwen",
+      "name": "Ollama / Qwen",
+      "role": "Shared AI inference",
+      "repo": "Parris-Tech-Services/llm",
+      "repoUrl": "https://github.com/Parris-Tech-Services/llm",
+      "notes": "Representative LLM app. Private inference endpoints are not published here."
+    }
+  ]
 }

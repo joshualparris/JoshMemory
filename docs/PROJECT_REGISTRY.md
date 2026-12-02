@@ -54,6 +54,25 @@ rather than storing their own project list. They own their own operational state
 (computer status, execution, quality, maintenance); this register owns identity
 and deployment metadata.
 
+## Systems manifest
+
+The file also carries a `systems` array describing the shared-service ownership
+map:
+
+| System | Role |
+| --- | --- |
+| JoshHub | Canonical application interface |
+| JoshMemory | Shared knowledge and public project registry |
+| DadLAN Control Centre | Computer management |
+| ForgeGrid | Distributed execution |
+| AntiSlop | Quality assurance |
+| AutoPatch | Security and maintenance |
+| Ollama / Qwen | Shared AI inference |
+
+Each system entry has `id`, `name`, `role`, `repo`, `repoUrl`, optional
+`publicUrl`/paths, and a short `notes` field. It is a routing/ownership map, not
+a second project list, and it must not contain private endpoints.
+
 ## Privacy rules
 
 - Never publish `project-registry-private.json`.
