@@ -7,6 +7,11 @@ export const REPLAY_SOURCE_URL = 'https://joshhub-gold.vercel.app/api/monitoring
 const START = Date.parse(archive.startUtc), HOUR = 3600000;
 const lerp = (a,b,f)=>a+(b-a)*f;
 const wrap = (n,m)=>((n%m)+m)%m;
+const windAt = row=>{const r=row[8]*Math.PI/180;return {x:-row[7]*Math.sin(r),z:row[7]*Math.cos(r)};};
+// Integrate the model wind, rather than multiplying current wind by all past
+// elapsed time (which would cause clouds to jump at hourly boundaries).
+const drift=[{x:0,z:0}];
+for(let i=1;i<archive.rows.length;i++){const a=windAt(archive.rows[i-1]),b=windAt(archive.rows[i]);drift.push({x:drift[i-1].x+(a.x+b.x)*1800,z:drift[i-1].z+(a.z+b.z)*1800});}
 export function sampleReplay(day, minute) {
   // Every day in this pinned dataset is AEDT; reject unsupported dates rather
   // than apply a guessed UTC offset outside its 40-day coverage.
@@ -22,11 +27,16 @@ export function sampleReplay(day, minute) {
   const windFromDeg=wrap(a[8]+wrap(b[8]-a[8]+180,360)*f-180*f,360);
   const source=i<850?'ERA5 reanalysis':i===850?'ERA5 / archived IFS transition':'Archived ECMWF IFS forecast';
   const weather=precipitationMm>0?'rainy':cloudPct>=45?'cloudy':windMs>=8?'windy':'sunny';
-  return {at,day,minute,temperatureC,humidityPct,cloudPct,lowCloudPct,midCloudPct,highCloudPct,precipitationMm,windMs,windFromDeg,weather,source};
+  const va=windAt(a),vb=windAt(b);
+  const driftX=drift[i].x+3600*(va.x*f+(vb.x-va.x)*f*f/2),driftZ=drift[i].z+3600*(va.z*f+(vb.z-va.z)*f*f/2);
+  return {at,day,minute,temperatureC,humidityPct,cloudPct,lowCloudPct,midCloudPct,highCloudPct,precipitationMm,windMs,windFromDeg,driftX,driftZ,weather,source};
 }
 export function replayRainY(i,at) {
   // Absolute simulation time, deterministic across pause, seek and reload.
   return wrap(i*7.919-(at-START)/1000*0.08,22);
+}
+export function replayRainPosition(i,at){
+  return {x:wrap(i*13.723,60)-30,y:replayRainY(i,at),z:wrap(i*19.119,60)-30};
 }
 export function replayWindVector(sample){
   const theta=sample.windFromDeg*Math.PI/180;
