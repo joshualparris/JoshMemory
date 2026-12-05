@@ -86,6 +86,30 @@ try {
  await page.tap('#drive-radio-power');
  assert.equal(await page.evaluate(()=>window.__town.driveDashboard().station),0,'radio can be switched off without affecting driving');
  await page.waitForFunction(()=>window.__town.state().soundDebug.radioDucked===false,null,{timeout:3000});  // and returns when it stops
+ // Real GPS controls on an owned, occupied vehicle: both towns share the live catalogue.
+ await page.tap('.gps-toggle');
+ const gpsSearch=page.getByRole('searchbox',{name:'Search GPS destinations'});
+ const gpsDestination=page.getByRole('combobox',{name:'GPS destinations'});
+ await gpsSearch.fill('Coles');
+ const narromineOption=gpsDestination.locator('option').filter({hasText:'Narromine'}).first();
+ assert(await narromineOption.count()>0,'Narromine Coles is searchable in an actual car');
+ await gpsDestination.selectOption(await narromineOption.getAttribute('value'));
+ await page.locator('.gps-start').tap();
+ await page.waitForFunction(()=>window.__town.driveDashboard().gps?.remaining>2500,null,{timeout:10000});
+ assert.match(await page.locator('.gps-distance').innerText(),/remaining/);
+ assert.match(await page.locator('.gps-next').innerText(),/Continue|Turn/);
+ await page.locator('.gps-stop').tap();
+ assert.equal(await page.evaluate(()=>window.__town.driveDashboard().gps.destination),null);
+ await gpsSearch.fill('Bakery');
+ const bakery=gpsDestination.locator('option').filter({hasText:'Repository Town'}).first();
+ assert(await bakery.count()>0,'Repo Town Bakery is searchable in the same GPS');
+ await gpsDestination.selectOption(await bakery.getAttribute('value'));
+ await page.locator('.gps-start').tap();
+ await page.waitForFunction(()=>Number.isFinite(window.__town.driveDashboard().gps?.remaining),null,{timeout:10000});
+ assert.match(await page.locator('.gps-distance').innerText(),/remaining|Destination pin/);
+ await page.locator('.gps-stop').tap();
+ await page.tap('.gps-toggle');
+ assert(await page.locator('.gps-content').isHidden(),'GPS collapses without hiding vehicle controls');
  // Real touch events move the on-screen joystick: the same path as Android input.
  const cdp=await ctx.newCDPSession(page);
  const x=page.viewportSize().width*.2,y=page.viewportSize().height*.7;
