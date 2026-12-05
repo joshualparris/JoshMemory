@@ -96,3 +96,22 @@ body.playing #drive-dash-toggle,body.playing #drive-lane-toggle{display:none!imp
   overscroll-behavior:contain;
  }
 }
+
+/* GPS is collapsed by default; preserve the original instrument and radio controls. */
+.drive-gps{margin-top:7px;border-top:1px solid #ffffff25;padding-top:5px}
+.drive-gps .gps-toggle{width:100%;min-height:34px;font-size:12px;text-align:left}
+.drive-gps .gps-content{display:grid;gap:5px;max-height:min(260px,38dvh);overflow-y:auto;overscroll-behavior:contain;padding:5px 0}
+.drive-gps .gps-content[hidden]{display:none!important}
+.drive-gps label{display:grid;gap:3px;font-size:11px}
+.drive-gps input,.drive-gps select{width:100%;min-width:0;box-sizing:border-box;color:#eef8ff;background:#172d40;border:1px solid #7793a9;border-radius:6px;min-height:34px;padding:5px;font-size:13px}
+.drive-gps .gps-actions{display:flex;gap:5px;flex-wrap:wrap}
+.drive-gps .gps-actions button{flex:1;min-height:34px;font-size:11px}
+.drive-gps canvas{width:100%;height:84px;border-radius:7px}
+.drive-gps strong{font-size:13px;overflow-wrap:anywhere}
+.drive-gps small{font-size:10px;color:#b8cfdf}
+
+/* The open navigation form must not cover the lane switch or mobile joystick. */
+@media (pointer:coarse),(max-width:700px){
+ #driving-dashboard{max-height:max(40px,calc(100dvh - clamp(225px,34dvh,440px) - 222px));overflow-y:auto;overscroll-behavior:contain}
+ .drive-gps .gps-content{max-height:220px}
+}
