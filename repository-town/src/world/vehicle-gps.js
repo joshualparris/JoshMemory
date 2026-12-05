@@ -44,8 +44,8 @@ export function findRoute(graph,start,destination){
 export function routeProgress(route,p){
  if(!route.legs.length)return {remaining:0,offRoute:Math.hypot(p.x-route.roadEnd.x,p.z-route.roadEnd.z),instruction:'Arrive',distanceToTurn:0,index:0,road:''};
  let best=null,offset=0;for(let i=0;i<route.legs.length;i++){const l=route.legs[i],dx=l.b.x-l.a.x,dz=l.b.z-l.a.z,t=Math.max(0,Math.min(1,((p.x-l.a.x)*dx+(p.z-l.a.z)*dz)/(l.length**2))),d=Math.hypot(p.x-l.a.x-t*dx,p.z-l.a.z-t*dz);if(!best||d<best.offRoute)best={index:i,offRoute:d,along:offset+t*l.length,within:t*l.length};offset+=l.length;}
- const remaining=Math.max(0,route.distance-best.along);let distanceToTurn=route.legs[best.index].length-best.within,instruction='Arrive',road='';
+ const remaining=Math.max(0,route.distance-best.along);let distanceToTurn=route.legs[best.index].length-best.within,instruction='Arrive',road='',turnIndex=route.legs.length;
  for(let i=best.index;i<route.legs.length-1;i++){const a=route.legs[i],b=route.legs[i+1],ux=a.b.x-a.a.x,uz=a.b.z-a.a.z,vx=b.b.x-b.a.x,vz=b.b.z-b.a.z,angle=Math.atan2(ux*vz-uz*vx,ux*vx+uz*vz)*180/Math.PI;
-  if(Math.abs(angle)>35){instruction=Math.abs(angle)>150?'Turn around':angle>0?'Turn right':'Turn left';road=b.name;break;}distanceToTurn+=b.length;}
- return {...best,remaining,distanceToTurn,instruction,road};
+  if(Math.abs(angle)>35){instruction=Math.abs(angle)>150?'Turn around':angle>0?'Turn right':'Turn left';road=b.name;turnIndex=i+1;break;}distanceToTurn+=b.length;}
+ return {...best,remaining,distanceToTurn,instruction,road,turnIndex};
 }
