@@ -29,7 +29,8 @@ export function createDrivingDashboard(life){
  "<div class='drive-radio' role='group' aria-label='Car radio'><button type='button' id='drive-radio-power' aria-pressed='false' aria-label='Switch car radio on or off'>Radio ON</button><button type='button' id='drive-radio-prev' aria-label='Previous radio station'>‹</button><span id='drive-radio-station'>Radio off</span><button type='button' id='drive-radio-next' aria-label='Next radio station'>›</button><label class='drive-volume-label' for='drive-radio-volume'>Vol</label><input type='range' id='drive-radio-volume' aria-label='Car radio volume' min='0' max='100' step='5' value='35'></div></div>"
  ].join('');
  document.body.appendChild(el);
- const gps=createVehicleGps(el,life);
+ let gpsSpeaking=false;
+ const gps=createVehicleGps(el,life,{onSpeaking:active=>{gpsSpeaking=active;audioGain();}});
  const toggle=document.createElement('button');
  toggle.id='drive-dash-toggle';toggle.type='button';toggle.hidden=true;
  toggle.setAttribute('aria-controls','driving-dashboard');
@@ -60,7 +61,7 @@ export function createDrivingDashboard(life){
   context=new AC();radioBus=context.createGain();radioBus.gain.value=0;
   radioBus.connect(context.destination);soundtrack=createSoundtrack(context,radioBus);
  }
- function audioGain(){stream.setVolume(Math.min(1,volume/100));if(radioBus)radioBus.gain.setTargetAtTime(station&&!STATIONS[station].live?Math.min(1,volume/100)*.38:0,context.currentTime,.07);}
+ function audioGain(){const level=Math.min(1,volume/100)*(gpsSpeaking ? .18 : 1);stream.setVolume(level);if(radioBus)radioBus.gain.setTargetAtTime(station&&!STATIONS[station].live?level*.38:0,context.currentTime,.07);}
  function tune(n){
   station=((n%STATIONS.length)+STATIONS.length)%STATIONS.length;
   const s=STATIONS[station];
