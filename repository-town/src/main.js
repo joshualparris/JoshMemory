@@ -484,7 +484,7 @@ async function start() {
     key:'narromine:flight:'+parked.id,label:'✈ Board '+parked.name,
     pos:new THREE.Vector3(parked.x,0,parked.z),flightPlane:parked.id
   });
-  const drivingDashboard=createDrivingDashboard();
+  const drivingDashboard=createDrivingDashboard(life);
   // Lane assist on/off (also K). Lives beside the dashboard button, top-left, clear of the compass.
   const laneBtn=document.createElement('button');laneBtn.id='drive-lane-toggle';laneBtn.type='button';laneBtn.hidden=true;
   const showLane=()=>{laneBtn.textContent='Lane assist: '+(driving.laneAssist?'ON':'OFF');laneBtn.setAttribute('aria-pressed',String(driving.laneAssist));};
