@@ -1,0 +1,3 @@
+# Shared vehicle GPS — implementation checkpoint
+
+Scope: GPS-001, existing vehicle dashboard, new routing and GPS UI modules, regression tests; use both mapped Narromine roads and Repository Town active roads plus Mitchell Highway. No changes to driving physics, buildings, other agents' main.js changes, NPC recordings or existing radio. Road source omits verified one-way restrictions and road speed metadata in Narromine; routing must be marked approximate. Recorded GPS audio should be separate, exact and reusable via ParrisVoiceBank. No credentials in game source. No release or real audio verification claimed at start.
