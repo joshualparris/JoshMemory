@@ -1,7 +1,7 @@
 import {createPopulationView} from './population-view.js';
 import { buildPubFacade, PUB_ENVELOPE } from './pub-envelope.js';
 import { townDate } from './town-calendar.js';
-import { createReplayController, replayRainY } from './dubboiot-replay.js';
+import { createReplayController, replayRainPosition } from './dubboiot-replay.js';
 import { createReplayClouds } from './dubboiot-clouds.js';
 import { solarPosition, solarDaylight, solarWarmth } from './solar-position.js';
 import { buildExpansionFacade } from './town-expansion-facades.js';
@@ -1068,6 +1068,7 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
   // Rain falls in a box around the player on rainy days.
   const rainPos = new Float32Array(1500 * 3);
   for (let i = 0; i < 1500; i++) { rainPos[i * 3] = (Math.random() - 0.5) * 60; rainPos[i * 3 + 1] = Math.random() * 22; rainPos[i * 3 + 2] = (Math.random() - 0.5) * 60; }
+  const proceduralRainPos = rainPos.slice(); let usedHistoricalRain = false;
   const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
   const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xaac4dd, size: 0.12, transparent: true, opacity: 0.6, depthWrite: false }));
   rain.visible = false; rain.frustumCulled = false; scene.add(rain);
@@ -1163,10 +1164,19 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
     rain.visible = (inTown || !!view) && !overview && weather === 'rainy';
     rain.material.opacity = historical ? Math.min(0.75, 0.25 + historical.precipitationMm * 0.1) : 0.6;
     rain.geometry.setDrawRange(0, historical ? Math.min(1500, Math.ceil(historical.precipitationMm * 360)) : 1500);
+    if (!historical && usedHistoricalRain) {
+      rain.geometry.attributes.position.array.set(proceduralRainPos);
+      rain.geometry.attributes.position.needsUpdate = true;
+      usedHistoricalRain = false;
+    }
     if (rain.visible) {
       rain.position.set(skyCam.position.x, 0, skyCam.position.z);
       const a2 = rain.geometry.attributes.position;
-      for (let i = 0; i < a2.count; i++) { let y = historical ? replayRainY(i, historical.at) : a2.getY(i) - dt * 14; if (y < 0) y += 22; a2.setY(i, y); }
+      for (let i = 0; i < a2.count; i++) {
+        if (historical) { const p = replayRainPosition(i, historical.at); a2.setXYZ(i, p.x, p.y, p.z); }
+        else { let y = a2.getY(i) - dt * 14; if (y < 0) y += 22; a2.setY(i, y); }
+      }
+      usedHistoricalRain = !!historical;
       a2.needsUpdate = true;
     }
     if (stars.visible) { stars.position.copy(skyCam.position); stars.material.opacity = Math.min(1, dark * 1.2);
