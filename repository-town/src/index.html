@@ -134,6 +134,13 @@
       <button id="dubboiot-rewind" type="button">Weather back 1 hour</button>
       <button id="dubboiot-resume" type="button">Return to game clock</button>
       <p>Weather preview does not undo purchases, player movement or other town state.</p>
+      <p><strong>Saved town checkpoints (experimental)</strong></p>
+      <p>While on foot outdoors, record a bounded checkpoint every 30 game minutes. Restoring reloads supported saved progress including town time, inventory, economy and position. Transient physics, unsaved state and chat history are not restored. History is held in this tab until reload.</p>
+      <button id="dubboiot-capture" type="button">Capture checkpoint now</button>
+      <label for="dubboiot-checkpoint">Earlier saved checkpoint</label>
+      <select id="dubboiot-checkpoint"></select>
+      <button id="dubboiot-restore" type="button" disabled>Restore checkpoint and reload</button>
+      <button id="dubboiot-backup" type="button" hidden>Download pre-rewind recovery backup</button>
       <p id="dubboiot-dataset"></p><a id="dubboiot-source" target="_blank" rel="noopener">Warehouse dataset API</a>
     </div>
   </fieldset>
