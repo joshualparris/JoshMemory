@@ -1,6 +1,5 @@
 // Lightweight deterministic cloud reconstruction, not observed individual clouds.
 // Uses the current camera's finite sky range and the existing scene/sky visibility.
-import { replayWindVector } from './dubboiot-replay.js';
 export function createReplayClouds(THREE, scene){
   const group=new THREE.Group();group.visible=false;scene.add(group);
   const size=64,rgba=new Uint8Array(size*size*4);
@@ -23,13 +22,13 @@ export function createReplayClouds(THREE, scene){
     group.visible=!!sample&&visible;
     if(!group.visible)return;
     const covers=[sample.lowCloudPct,sample.midCloudPct,sample.highCloudPct];
-    const wind=replayWindVector(sample),seconds=(sample.at-Date.UTC(2026,9,25,13))/1000;
+    const driftX=sample.driftX*.08,driftZ=sample.driftZ*.08;
     const tint=.28+.72*daylight;
     for(const {sprite,layer,i} of sprites){
       // Anchored to deterministic world-space cells; camera recentering only
       // selects nearby periodic cells. Not a meteorological cloud location.
-      const x=mod(i*71+layer*31+wind.x*seconds*.08-camera.position.x+100,200)-100;
-      const z=mod(i*97+layer*57+wind.z*seconds*.08-camera.position.z+100,200)-100;
+      const x=mod(i*71+layer*31+driftX-camera.position.x+100,200)-100;
+      const z=mod(i*97+layer*57+driftZ-camera.position.z+100,200)-100;
       sprite.position.set(camera.position.x+x,camera.position.y+68+layer*19,camera.position.z+z);
       sprite.material.color.setRGB(tint,tint,tint);
       sprite.material.opacity=Math.min(.78,covers[layer]/100*.85);
