@@ -1,5 +1,6 @@
 import {LIVE_STATIONS,createLiveRadio} from './car-radio.js';
 import {createSoundtrack} from './soundtrack.js';
+import {createVehicleGps} from './vehicle-gps.js';
 import {vehicleTelemetry} from '../world/driving-instruments.js';
 
 // Original stations work offline; live stations use broadcaster HTTPS feeds.
@@ -14,7 +15,7 @@ const VOLUME_KEY='repository-town.car-radio-volume';
 const VISIBILITY_KEY='repository-town.car-dashboard-visible';
 const byId=(root,id)=>root.querySelector('#'+id);
 function text(root,id,value){const n=byId(root,id);if(n.textContent!==String(value))n.textContent=String(value);}
-export function createDrivingDashboard(){
+export function createDrivingDashboard(life){
  const el=document.createElement('section');
  el.id='driving-dashboard';el.hidden=true;el.setAttribute('aria-label','Vehicle instrument panel');
  el.innerHTML=[
@@ -28,6 +29,7 @@ export function createDrivingDashboard(){
  "<div class='drive-radio' role='group' aria-label='Car radio'><button type='button' id='drive-radio-power' aria-pressed='false' aria-label='Switch car radio on or off'>Radio ON</button><button type='button' id='drive-radio-prev' aria-label='Previous radio station'>‹</button><span id='drive-radio-station'>Radio off</span><button type='button' id='drive-radio-next' aria-label='Next radio station'>›</button><label class='drive-volume-label' for='drive-radio-volume'>Vol</label><input type='range' id='drive-radio-volume' aria-label='Car radio volume' min='0' max='100' step='5' value='35'></div></div>"
  ].join('');
  document.body.appendChild(el);
+ const gps=createVehicleGps(el,life);
  const toggle=document.createElement('button');
  toggle.id='drive-dash-toggle';toggle.type='button';toggle.hidden=true;
  toggle.setAttribute('aria-controls','driving-dashboard');
@@ -88,6 +90,7 @@ export function createDrivingDashboard(){
   byId(el,'drive-dash-size').setAttribute('aria-expanded',String(!compact));
  });
  function update(vehicle){
+  gps.update(vehicle);
   const d=vehicleTelemetry(vehicle);
   if(!d){if(shown){shown=false;syncVisibility();}if(station)tune(0);return;}
   if(!shown){shown=true;syncVisibility();}
@@ -114,5 +117,5 @@ export function createDrivingDashboard(){
   }
   if(station&&!STATIONS[station].live&&soundtrack&&context?.state==='running')soundtrack.update(STATIONS[station].profile,false);
  }
- return {update,getState:()=>({visible:shown&&enabled,driving:shown,enabled,station,volume}),destroy:()=>{tune(0);stream.stop();soundtrack?.dispose();context?.close().catch(()=>{});el.remove();toggle.remove();}};
+ return {update,getState:()=>({visible:shown&&enabled,driving:shown,enabled,station,volume,gps:gps.state()}),destroy:()=>{gps.destroy();tune(0);stream.stop();soundtrack?.dispose();context?.close().catch(()=>{});el.remove();toggle.remove();}};
 }
