@@ -27,7 +27,7 @@ export function createVehicleGps(parent,life){
  el.innerHTML='<button type="button" class="gps-toggle" aria-expanded="false">GPS · Navigation</button><div class="gps-content" hidden><label>Destination <input type="search" aria-label="Search GPS destinations" placeholder="Coles, bakery, post office…" autocomplete="off"></label><select aria-label="GPS destinations"></select><div class="gps-actions"><button type="button" class="gps-start">Navigate</button><button type="button" class="gps-stop">Cancel</button><button type="button" class="gps-voice" aria-pressed="false">Voice off</button></div><canvas width="480" height="130" aria-label="Schematic route map" role="img"></canvas><strong class="gps-next" aria-live="polite">Choose a destination</strong><small class="gps-distance"></small><small class="gps-source">Game navigation · road restrictions incomplete</small></div>';
  parent.append(el);
  const q=s=>el.querySelector(s),body=q('.gps-content'),input=q('input'),select=q('select'),canvas=q('canvas'),ctx=canvas.getContext('2d'),next=q('.gps-next'),distance=q('.gps-distance'),source=q('.gps-source'),voiceButton=q('.gps-voice');
- let car=null,route=null,target=null,lastTick=0,lastReroute=0,voice=false,bank=null,loading=null,revision=0,lastCue='',utterance=null;
+ let car=null,route=null,target=null,remaining=null,lastTick=0,lastReroute=0,voice=false,bank=null,loading=null,revision=0,lastCue='',utterance=null;
  const destinations=[
   ...Array.from(life?.places?.values()||[]).filter(p=>p.curb).map(p=>({name:(p.name||p.label||p.id)+' · Repository Town',x:p.curb.x,z:p.curb.z,address:p.address||''})),
   ...PLAN_PARCELS.filter(p=>p.address).map(p=>({name:p.address+' · Repository Town',x:p.x,z:p.z})),
@@ -41,9 +41,9 @@ export function createVehicleGps(parent,life){
  async function say(text){
   if(!voice)return;stopVoice();const id=revision;
   if(!loading)loading=import(VOICEBANK_ORIGIN+'/src/browser.js').then(m=>m.loadVoiceBank(PACK,{volume:.9})).then(v=>bank=v).catch(()=>null);
-  const ready=await loading;if(id!==revision||!voice)return;
+  const ready=await Promise.race([loading,new Promise(resolve=>setTimeout(()=>resolve(null),1800))]);if(id!==revision||!voice)return;
   if(ready&&ready.plan(text).kind==='recording'){
-   source.textContent='ElevenLabs recording · game navigation';await ready.say(text);return;
+   try{stopTownVoice();const result=await ready.say(text);if(id!==revision)return;if(result?.status==='played'||result?.status==='recording'){source.textContent='ElevenLabs recording · game navigation';return;}}catch{}
   }
   source.textContent='Device speech · ElevenLabs GPS pack unavailable';
   if(globalThis.speechSynthesis&&globalThis.SpeechSynthesisUtterance){stopTownVoice();utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-AU';utterance.onend=()=>{utterance=null;};speechSynthesis.speak(utterance);}
@@ -59,14 +59,14 @@ export function createVehicleGps(parent,life){
   ctx.strokeStyle='#63b6ff';ctx.lineWidth=4;ctx.lineJoin='round';ctx.beginPath();for(const l of route.legs){ctx.moveTo(X(l.a),Z(l.a));ctx.lineTo(X(l.b),Z(l.b));}ctx.stroke();
   for(const [p,color] of [[car,'#fff'],[route.roadEnd,'#ff927f']]){ctx.fillStyle=color;ctx.beginPath();ctx.arc(X(p),Z(p),5,0,Math.PI*2);ctx.fill();}
  }
- function update(v){car=v;if(!v){if(route||target){stopVoice();route=null;target=null;next.textContent='Choose a destination';distance.textContent='';draw();}return;}
-  const now=performance.now();if(now-lastTick<450||!route)return;lastTick=now;const p=routeProgress(route,v);
+ function update(v){car=v;if(!v){if(utterance||route||target)stopVoice();if(route||target){route=null;target=null;next.textContent='Choose a destination';distance.textContent='';draw();}return;}
+  const now=performance.now();if(now-lastTick<450||!route)return;lastTick=now;const p=routeProgress(route,v);remaining=p.remaining;
   if(p.offRoute>25&&now-lastReroute>4000){recalc(true);return;}
   if(p.remaining<12&&p.offRoute<15){next.textContent='Arrived at nearest road · '+target.name;distance.textContent='Destination pin '+metres(route.destinationOffset)+' from road';route=null;target=null;say('You have reached the road nearest your destination.');draw();return;}
   next.textContent=p.instruction==='Arrive'?'Continue towards destination':p.instruction+(p.road?' onto '+p.road:'');
-  const speed=route.legs[p.index]?.speed;distance.textContent=metres(p.distanceToTurn)+' to next instruction · '+metres(p.remaining)+' remaining'+(speed?' · '+speed+' km/h game limit':'');
+  const speed=route.legs[p.index]?.speed;const seconds=route.legs.slice(p.index).reduce((sum,leg,i)=>sum+Math.max(0,leg.length-(i===0?p.within:0))/((leg.speed||40)/3.6),0);distance.textContent=metres(p.distanceToTurn)+' to next instruction · '+metres(p.remaining)+' remaining · ~'+Math.max(1,Math.ceil(seconds/60))+' min (game estimate)'+(speed?' · '+speed+' km/h game limit':'');
   if(p.instruction.startsWith('Turn')&&p.distanceToTurn<=500){const bucket=[50,100,200,500].find(n=>p.distanceToTurn<=n),cue=p.distanceToTurn<=15?p.instruction+'.':p.instruction==='Turn around'?'Turn around.':'In '+bucket+' metres, '+p.instruction.toLowerCase()+'.';const key=p.instruction+'|'+p.road+'|'+bucket+'|'+(p.distanceToTurn<=15);if(key!==lastCue){lastCue=key;say(cue);}}
   draw();
  }
- return {update,destroy:()=>{stopVoice();el.remove();},state:()=>({destination:target?.name||null,remaining:route&&car?routeProgress(route,car).remaining:null,voice})};
+ return {update,destroy:()=>{stopVoice();el.remove();},state:()=>({destination:target?.name||null,remaining:route&&car?remaining:null,voice})};
 }
