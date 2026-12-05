@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "fixture-v1",
+  "classification": "synthetic-fixture",
+  "type": "day",
+  "regionId": "narromine",
+  "localDate": "2026-10-26",
+  "startUtc": "2026-10-25T13:00:00Z",
+  "endUtc": "2026-10-26T13:00:00Z",
+  "observations": [
+    {
+      "id": "fixture-temp-1",
+      "sourceId": "fixture",
+      "variable": "temperature_2m",
+      "location": [
+        148.239,
+        -32.232
+      ],
+      "validAt": "2026-10-25T20:00:00Z",
+      "observedAt": null,
+      "issuedAt": null,
+      "ingestedAt": "2026-12-05T04:00:00Z",
+      "quality": "simulated",
+      "value": 18,
+      "unit": "Cel",
+      "intervalStart": null
+    },
+    {
+      "id": "fixture-cloud-missing",
+      "sourceId": "fixture",
+      "variable": "cloud_cover",
+      "location": [
+        148.239,
+        -32.232
+      ],
+      "validAt": "2026-10-25T20:00:00Z",
+      "observedAt": null,
+      "issuedAt": null,
+      "ingestedAt": "2026-12-05T04:00:00Z",
+      "quality": "missing",
+      "value": null,
+      "unit": "%",
+      "intervalStart": null
+    }
+  ],
+  "points": [
+    {
+      "eventId": "fixture-strike-a",
+      "sourceId": "fixture",
+      "revision": 1,
+      "kind": "lightning",
+      "occurredAt": "2026-10-26T05:00:00Z",
+      "issuedAt": null,
+      "ingestedAt": "2026-12-05T04:00:00Z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          148.24,
+          -32.23
+        ]
+      },
+      "quality": "simulated",
+      "strikeType": "cg",
+      "accuracyM": null
+    },
+    {
+      "eventId": "fixture-strike-b",
+      "sourceId": "fixture",
+      "revision": 1,
+      "kind": "lightning",
+      "occurredAt": "2026-10-26T05:00:00Z",
+      "issuedAt": null,
+      "ingestedAt": "2026-12-05T04:00:00Z",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          148.241,
+          -32.231
+        ]
+      },
+      "quality": "simulated",
+      "strikeType": "ic",
+      "accuracyM": null
+    }
+  ],
+  "intervals": [
+    {
+      "eventId": "fixture-warning",
+      "sourceId": "fixture",
+      "revision": 1,
+      "kind": "storm-warning",
+      "issuedAt": "2026-10-26T04:45:00Z",
+      "ingestedAt": "2026-12-05T04:00:00Z",
+      "validFrom": "2026-10-26T04:45:00Z",
+      "validTo": "2026-10-26T06:00:00Z",
+      "cancelled": false,
+      "geometry": null,
+      "quality": "simulated",
+      "title": "SYNTHETIC TEST ONLY — not a real warning",
+      "officialUrl": null
+    }
+  ],
+  "coverage": [
+    {
+      "sourceId": "fixture",
+      "variable": "lightning",
+      "from": "2026-10-25T13:00:00Z",
+      "to": "2026-10-26T13:00:00Z",
+      "status": "unknown",
+      "count": null,
+      "reason": "Synthetic fixture; not evidence of actual environmental conditions."
+    }
+  ]
+}
