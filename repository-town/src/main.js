@@ -122,6 +122,8 @@ import { createPerfMeter } from './ui/perf-meter.js';
 import { createMultiplayer } from './multiplayer/client.js';
 
 import { bindDubboIotSettings } from './ui/dubboiot-settings.js';
+import { bindCheckpointRewind } from './ui/checkpoint-rewind-settings.js';
+import { applyPendingCheckpoint, REWIND_SLOT } from './engine/checkpoint-rewind.js';
 const $ = (id) => document.getElementById(id);
 const loading = window.TownLoading;
 const status = (t) => { $('status').textContent = t; };
@@ -155,6 +157,13 @@ addEventListener('unhandledrejection', (e) => fail(e.reason));
 const SKY = 0x96c9f0, INDOOR = 0x1a1612;
 
 async function start() {
+  let rewindStartupMessage = '';
+  try {
+    if (sessionStorage.getItem(REWIND_SLOT)) {
+      const restored = applyPendingCheckpoint(localStorage, sessionStorage, { newGame: !!window.__townNewGame });
+      if (restored) rewindStartupMessage = 'Restored saved checkpoint for Day ' + restored.day + '. Recovery backup available in DubboIOT settings.';
+    }
+  } catch (error) { rewindStartupMessage = 'Checkpoint could not be restored: ' + error.message; }
   await loading?.stage('data');
   // The standalone single-file build embeds the data so it runs from file:// with no server.
   const data = window.__HOUSES__ || await (await fetch('houses.json')).json();
@@ -1888,8 +1897,11 @@ async function start() {
     status('Welcome back — your position was restored.');
   } else { spawn(); status('Welcome! Walk up to the Town Guide or any front door to begin.'); }
   syncDiscoveryCount();
+  if (rewindStartupMessage) status(rewindStartupMessage);
   let saveTimer = 0;
   const save = () => writeSave({ pos: { x: player.pos.x, z: player.pos.z }, yaw: player.yaw, inside: inside&&!inside.place?inside.house.coordinate:null, insideShop:inside?.place?.id||null, visited: [...visited] });
+  const checkpointRewind = bindCheckpointRewind({ life, replay: townLife.replay, persist: persistItems, status,
+    canCapture: () => mode === 'town' && !driving.driving && !flight.flying && !player.seated && !sleeping && !playing });
   // Optional server presence, never a source of truth for local NPCs or saves.
   const multiplayer=createMultiplayer({
     THREE,townGroup:town.group,
@@ -2100,7 +2112,7 @@ async function start() {
     if($('needs-status').textContent!==needsText)$('needs-status').textContent=needsText;
     const civil=life.calendar();
     const monthShort=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][civil.month-1];
-    const clockText = `${civil.weekdayName.slice(0,3)} ${civil.dayOfMonth} ${monthShort} · ${life.time()} · Day ${life.day}${life.speed > 1 ? ` · ${life.speed}×` : ''}${townLife.replay.preview ? ' · WEATHER PREVIEW' : townLife.replay.enabled ? ' · HISTORICAL WEATHER' : ''}`;
+    const clockText = `${civil.weekdayName.slice(0,3)} ${civil.dayOfMonth} ${monthShort} · ${life.time()} · Day ${life.day}${life.speed > 1 ? ` · ${life.speed}×` : ''}${townLife.replay.preview ? ' · WEATHER PREVIEW' : townLife.replay.enabled ? (townLife.replay.sample(life.day,life.minute) ? ' · HISTORICAL WEATHER' : ' · NO WEATHER ARCHIVE') : ''}`;
     $('clock').title=life.dateLabel()+' — Day '+life.day;
     if ($('clock').textContent !== clockText) $('clock').textContent = clockText;
     syncTimeBtn();
@@ -2394,6 +2406,7 @@ async function start() {
     }
     mapTimer += dt; if (mapTimer > 0.2) { drawMap(); mapTimer = 0; }
     firstDay.update(dt);
+    checkpointRewind.update();
     saveTimer += dt; if (saveTimer > 3) { save(); saveTimer = 0; }
     // Apply after selecting the new nearby prompt: never let it reappear over
     // a shop menu, building card, NPC conversation or other focused interface.
