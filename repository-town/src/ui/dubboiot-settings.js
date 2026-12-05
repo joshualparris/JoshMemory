@@ -19,8 +19,8 @@ export function bindDubboIotSettings({controller,life}){
   }
   toggle.addEventListener('change',()=>{controller.setEnabled(toggle.checked);update();});
   $('dubboiot-preview').addEventListener('click',seek);
-  day.addEventListener('input',()=>{if(controller.preview)seek();});
-  minute.addEventListener('input',()=>{if(controller.preview)seek();});
+  day.addEventListener('input',seek);
+  minute.addEventListener('input',seek);
   $('dubboiot-resume').addEventListener('click',()=>{controller.resume();update();});
   $('dubboiot-rewind').addEventListener('click',()=>{
     const p=controller.preview??{day:life.day,minute:life.minute};
