@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "packId": "town-gps",
+  "version": "1.0.0",
+  "locale": "en-AU",
+  "voice": {
+    "id": "2oKmj8Mq72d27JWiLtSX",
+    "provider": "elevenlabs",
+    "label": "Naomy — Calm and Friendly Australian",
+    "model": "eleven_multilingual_v2",
+    "settings": {
+      "stability": 0.55,
+      "similarity_boost": 0.75
+    }
+  },
+  "clips": [
+    {
+      "id": "GPS001",
+      "text": "Route calculated.",
+      "synthesisText": "Route calculated.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS002",
+      "text": "Recalculating route.",
+      "synthesisText": "Recalculating route.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS003",
+      "text": "Continue straight.",
+      "synthesisText": "Continue straight.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS004",
+      "text": "Turn left.",
+      "synthesisText": "Turn left.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS005",
+      "text": "Turn right.",
+      "synthesisText": "Turn right.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS006",
+      "text": "Turn around.",
+      "synthesisText": "Turn around.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS007",
+      "text": "In 50 metres, turn left.",
+      "synthesisText": "In 50 metres, turn left.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS008",
+      "text": "In 50 metres, turn right.",
+      "synthesisText": "In 50 metres, turn right.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS009",
+      "text": "In 100 metres, turn left.",
+      "synthesisText": "In 100 metres, turn left.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS010",
+      "text": "In 100 metres, turn right.",
+      "synthesisText": "In 100 metres, turn right.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS011",
+      "text": "In 200 metres, turn left.",
+      "synthesisText": "In 200 metres, turn left.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS012",
+      "text": "In 200 metres, turn right.",
+      "synthesisText": "In 200 metres, turn right.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS013",
+      "text": "In 500 metres, turn left.",
+      "synthesisText": "In 500 metres, turn left.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS014",
+      "text": "In 500 metres, turn right.",
+      "synthesisText": "In 500 metres, turn right.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS015",
+      "text": "You have reached the road nearest your destination.",
+      "synthesisText": "You have reached the road nearest your destination.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS016",
+      "text": "No route found.",
+      "synthesisText": "No route found.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    },
+    {
+      "id": "GPS017",
+      "text": "Navigation cancelled.",
+      "synthesisText": "Navigation cancelled.",
+      "kind": "sentence",
+      "category": "navigation",
+      "variant": "default",
+      "assemblySafe": false,
+      "status": "planned",
+      "approval": "pending"
+    }
+  ]
+}
