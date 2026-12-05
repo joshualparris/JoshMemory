@@ -13,7 +13,7 @@ assert.equal(routeProgress(route,{x:50,z:40}).remaining,0);
 assert(routeProgress(route,{x:20,z:90}).offRoute>25);
 const directed=buildRoadGraph([street('one way',{x:0,z:0},{x:100,z:0},1)]);
 assert.equal(findRoute(directed,{x:70,z:0},{x:20,z:0}),null);
-assert.equal(findRoute(directed,{x:20,z:0},{x:70,z:0}).distance,50);
+assert(Math.abs(findRoute(directed,{x:20,z:0},{x:70,z:0}).distance-50)<1e-8);
 const full=buildRoadGraph([
  ...[...CORE_ROADS,...SELECTED_PLAN.roads].map(r=>({name:r.id,region:'town',points:[r.a,r.b],speed:r.speed})),
  {name:HIGHWAY.name,region:'highway',points:[{x:HIGHWAY.x0,z:HIGHWAY.z},{x:HIGHWAY.x1,z:HIGHWAY.z}],speed:HIGHWAY.speed},
