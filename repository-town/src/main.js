@@ -121,6 +121,7 @@ import { createFirstDayTracker } from './ui/first-day-tracker.js';
 import { createPerfMeter } from './ui/perf-meter.js';
 import { createMultiplayer } from './multiplayer/client.js';
 
+import { bindDubboIotSettings } from './ui/dubboiot-settings.js';
 const $ = (id) => document.getElementById(id);
 const loading = window.TownLoading;
 const status = (t) => { $('status').textContent = t; };
@@ -250,6 +251,7 @@ async function start() {
   const townLife = createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, activity });
   const indoorResidentStyles = createIndoorResidentStyles(townLife.residentModels);
   const life = townLife.life;
+  const replaySettings = bindDubboIotSettings({ controller: townLife.replay, life });
   // Separate fictional shunting siding: never controls Narromine freight or town main-line gates.
   const yard = createTownRailYard(town.group, life);
   let yardKeyQ = false, yardKeyR = false;
@@ -1398,6 +1400,7 @@ async function start() {
   // Time of day: jumps the town clock (src/world/life.js) to the next part of the day.
   const TIMES = [[7 * 60, '🌅 Morning'], [12 * 60, '☀️ Midday'], [18 * 60 + 40, '🌇 Dusk'], [22 * 60, '🌙 Night']];
   function cycleTime() {
+    if (townLife.replay.preview) { status('Return to game clock in DubboIOT settings first.'); return; }
     const next = TIMES.find(([m]) => m > life.minute + 1) || TIMES[0];
     if (next[0] < life.minute) { life.day++;life.minute=next[0];life.newDay(); }
     else life.minute=next[0];
@@ -2078,12 +2081,13 @@ async function start() {
       :[];
     const view = mode === 'house' && inside?.view ? inside.view.place(camera, outdoorCam) : null;
     townLife.update(dt, t, { player, mode, overview, camera, talkingTo, view });
+    replaySettings.update();
     narrominePostalOutdoor.update(life.day,life.minute,mode==='town'?player.pos:null);
     inside?.updatePostalStaff?.(life.day,life.minute);
     inside?.updatePostalShopper?.(life.day,life.minute);
     const solar = townLife.solarState();
     if(solar) sunShadows.update({ direction:solar.direction, elevation:solar.elevation,
-      eye:player.pos, dt, frameSeconds:raw, weather:life.civic.weather,
+      eye:player.pos, dt, frameSeconds:raw, weather:townLife.visualWeather(),
       outside:mode==='town'&&!overview });
     pilotVisuals.update();
     yarns.update(dt,mode);
@@ -2096,7 +2100,7 @@ async function start() {
     if($('needs-status').textContent!==needsText)$('needs-status').textContent=needsText;
     const civil=life.calendar();
     const monthShort=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][civil.month-1];
-    const clockText = `${civil.weekdayName.slice(0,3)} ${civil.dayOfMonth} ${monthShort} · ${life.time()} · Day ${life.day}${life.speed > 1 ? ` · ${life.speed}×` : ''}`;
+    const clockText = `${civil.weekdayName.slice(0,3)} ${civil.dayOfMonth} ${monthShort} · ${life.time()} · Day ${life.day}${life.speed > 1 ? ` · ${life.speed}×` : ''}${townLife.replay.preview ? ' · WEATHER PREVIEW' : townLife.replay.enabled ? ' · HISTORICAL WEATHER' : ''}`;
     $('clock').title=life.dateLabel()+' — Day '+life.day;
     if ($('clock').textContent !== clockText) $('clock').textContent = clockText;
     syncTimeBtn();
@@ -2112,7 +2116,7 @@ async function start() {
       ambience.update(dt, { day: life.daylight(), busy: mode === 'town' ? busy : Math.min(1,(inside?.people?.filter(p=>p.key?.startsWith('visitor:')).length||0)/8),
         vehicle:mode==='town'?driving.activeVehicle():null, sheepDistance:animalDistance('sheep'), cowDistance:animalDistance('dairy'),
         crossingDistance:crossings, crossingWalk:crossingState(life.minute).pedestrians==='walk',
-        truck: mode === 'town' ? truck : Infinity, indoors: mode === 'house', room: inside?.place?.id || (inside ? 'house' : ''), weather: life.civic.weather,
+        truck: mode === 'town' ? truck : Infinity, indoors: mode === 'house', room: inside?.place?.id || (inside ? 'house' : ''), weather: townLife.visualWeather(),
         water: Math.max(0, wxyz), surface: mode === 'house' ? roomFloor(inside?.place?.id || 'house') : surfaceAt(player.pos.x, player.pos.z),
         stepPhase: player.bob, moving: movedDist > 0.015&&!driving.driving, running: movedDist > dt * 5.2&&!driving.driving,
         crouching: player.eye < 1.3, airborne: player.y > 0, hour: life.minute / 60, dayNumber: life.day });
