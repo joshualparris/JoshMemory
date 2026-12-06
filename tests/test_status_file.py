@@ -38,3 +38,16 @@ def test_status_categories():
     assert build_status._category("VERIFIED_COMPLETE") == "done"
     assert build_status._category("SOURCE_REPORTED_BLOCKED_PROVIDER_ACCESS") == "blocked"
     assert build_status._category("LEGACY_PARENT_TRIAGED_NOT_STEP_VERIFIED") == "open"
+
+
+def test_many_human_prs_keep_status_bounded():
+    prs = [{"number": n, "title": f"Work {n}", "user": {"login": "human"}} for n in range(1, 101)]
+    prs.append({"number": 101, "title": "Bump dependency", "user": {"login": "dependabot[bot]"}})
+    status = build_status.build(commits=COMMITS * 5, prs=prs)
+    assert len(status.splitlines()) <= 60
+    section = status.split("## Open pull requests")[1].split("##")[0]
+    assert "#10: Work 10" in section
+    assert "#11: Work 11" not in section
+    assert "90 more human PRs" in section
+    assert "1 dependency-update" in section
+    assert "/pulls" in section
