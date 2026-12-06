@@ -31,11 +31,7 @@ Read this first. Built from commit `c00d013`; anything newer is in the commit lo
 - #642: docs: sync game TODO checklists with implemented code
 - #646: RT-WATER-PHYS-001: geographic water and vessel dynamics foundation
 - #648: NR-RIVER-001 + RT-WATER-3D-001: one Macquarie River — real channel, wade, swim with curre…
-- #649: RT-GEO-FEED-001: real-world Atlas data feed for Claude's waterways
-- #664: chore(deps): npm audit fix (security alerts)
-- #665: GPS-001: shared in-car navigation for Repository Town and Narromine
-- #666: docs: DubboIOT Narromine replay brief, deep research, live coverage and v1 contract
-- #667: feat(town): historical DubboIOT weather and bounded checkpoint rewind
+- plus 5 more human PRs ([all open PRs](https://github.com/joshualparris/JoshMemory/pulls))
 - plus 15 dependency-update PRs from bots
 
 ## Task progress
