@@ -72,7 +72,11 @@ def _pr_lines(prs: list[dict] | None) -> list[str]:
         return ["Unknown: GitHub could not be reached when this was built. Check open PRs before starting."]
     bots = [pr for pr in prs if str(pr.get("user", {}).get("login", "")).endswith("[bot]")]
     people = sorted((pr for pr in prs if pr not in bots), key=lambda pr: pr["number"])
-    lines = [f"- #{pr['number']}: {_short(pr.get('title') or '', 90)}" for pr in people]
+    # Keep the generated handover bounded even when many human PRs are open.
+    limit = 10
+    lines = [f"- #{pr['number']}: {_short(pr.get('title') or '', 90)}" for pr in people[:limit]]
+    if len(people) > limit:
+        lines.append(f"- plus {len(people) - limit} more human PRs ([all open PRs](https://github.com/{REPO}/pulls))")
     if bots:
         lines.append(f"- plus {len(bots)} dependency-update PRs from bots")
     return lines or ["None."]
