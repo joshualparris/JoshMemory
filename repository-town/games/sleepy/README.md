@@ -49,7 +49,6 @@ http://localhost:8000
 index.html
 library.json
 Recommendation.html
-bedtimes with sylvie.txt
 docs/
 ```
 

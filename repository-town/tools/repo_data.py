@@ -45,6 +45,14 @@ def main():
             "lastCommit": ev.get("lastCommit", ""),
             "scripts": (ev.get("package") or {}).get("scripts", [])[:20],
         }
+    # Full detail stays in the git-ignored private/ folder (Josh's offline copy).
+    with open(os.path.join(TOWN, "private", "repo-data-full.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    # The committed copy is public: keep private repositories' names only.
+    for repo, v in out.items():
+        if str(evidence.get(repo, {}).get("visibility", "")).lower() != "public" and not v.get("unreachable"):
+            out[repo] = {"readme": "", "readmeTruncated": False, "files": [], "fileTotal": 0,
+                         "docs": [], "live": [], "lastCommit": "", "scripts": [], "privateRedacted": True}
     dst = os.path.join(TOWN, "data", "repo-data.json")
     with open(dst, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
