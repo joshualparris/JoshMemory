@@ -8,7 +8,36 @@
 
 **Ranks -10 through -1 (VAL-017–VAL-026) are the first ten CSV rows** and must be checked before any non-urgent implementation. They are operating constraints, not ten separate coding jobs to complete before useful work. Apply [the mandatory pre-task gate](VALUES_PRETASK_GATE.md), with the documented urgent safety/security/data-loss exception. [The monthly outcomes review](MONTHLY_VALUES_OUTCOMES_REVIEW.md) is a voluntary, private-first reflection, not another dashboard or a claim that human outcomes are already improved.
 
-## The precise next implementation task — SylvieApp first
+## Current cross-project execution priorities — owner update, 7 December 2026
+
+This priority index supersedes the historical starting order below for cross-project work. Keep every permanent ID, legacy rank and source-owned checklist unchanged; this is a selection overlay, not a second task register. Reconcile live evidence before acting, finish existing PRs before opening overlapping ones, and skip blocked items to the next eligible scope. No additional projects or paid capacity. Private operational details and evidence belong in the authorised private continuity store.
+
+| Rank | Workstream | Next acceptance gate |
+|---:|---|---|
+| 1 | Data preservation (private operational gate) | Verified recoverable backup; resolve all exceptions before retiring sources |
+| 2 | Security | Reconcile live protections, reported exposure and isolation; fix confirmed risks first |
+| 3 | CI and release infrastructure | JoshHub #196/#200 checks, runner compatibility, verified release provenance and budget evidence |
+| 4 | JoshHub unification | Complete existing JH-UNIFY IDs; authenticated single entry, shared services and safe old-origin migration |
+| 5 | Dubbo IoT | Existing 500-ID queue: P0 reliability, fullscreen, truthful history and provider freshness |
+| 6 | Mazda Doctor | Existing MD-01–51; native APK and physical acceptance, no simulated evidence as real |
+| 7 | Health integrations | Existing 68-item checklist; private source and runtime verification |
+| 8 | DadLAN sensor continuity | Existing collector queue; failover/failback, recovery and history |
+| 9 | ForgeGrid | Real bounded distributed execution and observed result |
+| 10 | AutoPatch / AntiSlop | Verified maintenance and quality gates; no blanket mutation |
+| 11 | Sleep tooling | Existing backlog, actual device/reminder acceptance |
+| 12 | Windows Doctor | Hardware diagnostic and package acceptance |
+| 13 | JoshRS | Existing #382 and genuine agent action/gameplay proof |
+| 14 | Repository Town / Narromine | Reconcile active PRs and real browser acceptance before new features |
+| 15 | FaithHub | Preserve verified production; finish existing useful feature acceptance |
+| 16 | SylvieApp | Resume existing SVA identifiers; verify recorded audio and actual interactions |
+| 17 | Home technology | Existing device reliability tasks; authorised access only |
+| 18 | Portfolio cleanup | Reconcile historical entries, duplicate deployments and stale PRs without data loss |
+
+Sources: [existing JoshHub unification queue](https://github.com/Parris-Tech-Services/JoshHub/blob/main/docs/RECONCILIATION.md), [Dubbo IoT queue](https://github.com/Parris-Tech-Services/JoshHub/blob/main/docs/DUBBO_IOT_WAREHOUSE_BACKLOG.md), [Mazda roadmap](https://github.com/Parris-Tech-Services/JoshHub/blob/main/docs/MAZDA_DOCTOR_BUILD_PLAN.md), [health integration audit](https://github.com/Parris-Tech-Services/JoshHub/blob/main/docs/HEALTH_COMPLETION_AUDIT.md), [sensor tasks](https://github.com/Parris-Tech-Services/JoshHub/blob/main/docs/INKBIRD_STORM_TASKS.md). Historical master CSV: 2,689 rows, 2,439 marked OPEN, 156 QUEUED, 45 BLOCKED_PROVIDER_ACCESS at review; these are source statuses, not live verified defects. Do not sum overlapping queues.
+
+Values gate: protect time and attention; consolidate existing work; smallest useful action is to prioritise preservation, security and verified release gates. Stop optional feature work when it competes with those gates. Human outcome: less maintenance burden and reliable access. Evidence: verified restore, real runtime checks and source-linked acceptance, not activity counts.
+
+## Historical implementation starting point — SylvieApp first
 
 > **Rank 00001 — SVA-008:** Identify missing, damaged, mismatched or unsuitable ElevenLabs clips and record exceptions against the current source. **Rank 00002 — SVA-012:** Implement and verify the common recorded-audio controller across SylvieApp activities. Start with the first eligible unclaimed row after reading the current repo coordination and checkpoint.
 
