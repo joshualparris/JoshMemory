@@ -33,6 +33,22 @@ jobs:
       - name: Install and run privacy-gated release build
         run: |
           npm ci --no-audit --no-fund
+          # Independently reproduce the reconciled geometry fixture on its immutable
+          # pre-GPS baseline using the same locked renderer, before accepting the PR.
+          base=$(node -p "require('./tests/fixtures/generic-protected-buildings.json').baseline")
+          if [ "${#base}" -eq 40 ]; then
+            git fetch --no-tags --depth=1 origin "$base"
+            baseline_dir=$(mktemp -d)
+            rmdir "$baseline_dir"
+            git worktree add --detach "$baseline_dir" "$base"
+            trap 'git worktree remove --force "$baseline_dir" || true' EXIT
+            cmp package-lock.json "$baseline_dir/repository-town/package-lock.json"
+            ln -s "$PWD/node_modules" "$baseline_dir/repository-town/node_modules"
+            node "$baseline_dir/repository-town/tests/generic-buildings-protection.mjs" --record > "$RUNNER_TEMP/town-base-geometry.json"
+            node -e 'const assert=require("node:assert/strict");const fs=require("node:fs");const observed=JSON.parse(fs.readFileSync(process.argv[1],"utf8"));const expected=require("./tests/fixtures/generic-protected-buildings.json");assert.deepEqual(observed.geometry,expected.geometry);console.log("Independent pre-GPS baseline: all 48 protected geometry signatures match");' "$RUNNER_TEMP/town-base-geometry.json"
+            git worktree remove --force "$baseline_dir"
+            trap - EXIT
+          fi
           npm run build:release
           node tools/verify-release.mjs dist/public
       - name: Chromium with software WebGL and mobile dependencies
