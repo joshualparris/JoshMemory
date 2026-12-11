@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "fixture-v1",
+  "classification": "synthetic-fixture",
+  "type": "manifest",
+  "algorithmVersion": "research-v1",
+  "createdAt": "2026-12-05T04:00:00Z",
+  "region": {
+    "id": "narromine",
+    "bbox": [
+      148.22,
+      -32.25,
+      148.262,
+      -32.218
+    ],
+    "crs": "EPSG:4326",
+    "timezone": "Australia/Sydney"
+  },
+  "firstDate": "2026-10-26",
+  "lastDate": "2026-10-26",
+  "latestCompleteThrough": null,
+  "sources": [
+    {
+      "id": "fixture",
+      "attribution": "Synthetic research fixture; not real weather data.",
+      "licence": "Project-owned synthetic fixture; development only",
+      "licenceUrl": "https://github.com/joshualparris/JoshMemory",
+      "archiveAllowed": false,
+      "redistributionAllowed": false,
+      "sourceType": "fixture",
+      "resolutionM": null,
+      "resolutionSeconds": null
+    }
+  ],
+  "coverage": [
+    {
+      "sourceId": "fixture",
+      "variable": "lightning",
+      "from": "2026-10-25T13:00:00Z",
+      "to": "2026-10-26T13:00:00Z",
+      "status": "unknown",
+      "count": null,
+      "reason": "Synthetic fixture; not evidence of actual environmental conditions."
+    }
+  ],
+  "chunks": [
+    {
+      "localDate": "2026-10-26",
+      "startUtc": "2026-10-25T13:00:00Z",
+      "endUtc": "2026-10-26T13:00:00Z",
+      "sha256": "6dbafd6aae3492dbb64ccf2842c9c1cb7cbe041f17cc796dc8a466396755f3ab",
+      "byteLength": 2769,
+      "observationCount": 2,
+      "pointCount": 2,
+      "intervalCount": 1
+    }
+  ]
+}
