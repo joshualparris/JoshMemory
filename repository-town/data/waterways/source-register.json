@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "access_points": [
+    {
+      "id": "rotary-park",
+      "name": "Rotary Park",
+      "road": "Culling Street, Narromine",
+      "access": [
+        "boat ramp",
+        "picnic",
+        "fishing"
+      ],
+      "position": null,
+      "source": "https://www.narromineregion.com.au/river-activities",
+      "note": "Site and boat ramp verified, precise ramp geometry unverified. Do not invent ramp coordinates."
+    },
+    {
+      "id": "macks-reserve",
+      "name": "Macks Reserve",
+      "road": "Old Warren Road, Narromine",
+      "access": [
+        "small boat access",
+        "swimming",
+        "fishing"
+      ],
+      "position": {
+        "longitude": 148.24611,
+        "latitude": -32.19583,
+        "precision": "approximate reserve POI, NOT launch point"
+      },
+      "source": "https://www.narromineregion.com.au/river-activities",
+      "position_source": "https://www.openstreetmap.org/node/1811184618",
+      "note": "OSM label campsite is not evidence that camping is allowed; tourism authority says no camping."
+    }
+  ],
+  "elevation": {
+    "source": "NSW Spatial Services",
+    "metadata": "https://data.nsw.gov.au/data/dataset/1-85ca688f5e9c43e28363dda4bbf23d42",
+    "download": "https://elevation.fsdf.org.au/",
+    "service": "https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_5M_Elevation/ImageServer",
+    "status": "service metadata verified; identify sample inaccessible to session; no terrain heights acquired",
+    "resolution_m": [
+      1,
+      2,
+      5
+    ],
+    "note": "LiDAR-derived DEM resolution varies; surface elevation is not submerged bathymetry. Verify datum, acquisition year, tile coverage and licence before use."
+  },
+  "river": {
+    "source": "BOM Water Data Online, dated snapshot from Claude PR #648 generator",
+    "source_url": "https://www.bom.gov.au/waterdata/",
+    "station": "421006",
+    "observed_at": "2026-11-23T22:45+10:00",
+    "stage_m": 2.587,
+    "discharge_m3_s": 13.372,
+    "quality": "provisional, quoted from existing branch, not independently fetched",
+    "other_station": {
+      "id": "421127",
+      "name": "Macquarie River at Baroona",
+      "position": {
+        "latitude": -32.2114,
+        "longitude": 148.3757
+      },
+      "position_source": "https://riverable.info/au/macquarie-river?station=421127",
+      "observations": null
+    },
+    "note": "Gauge stage relative to local datum; not local swimming depth. No velocity without cross-section and hydraulic model."
+  },
+  "rainfall": {
+    "source": "Open-Meteo weather reanalysis",
+    "kind": "modelled, not a local rain gauge",
+    "latitude": -32.231987,
+    "longitude": 148.40195,
+    "daily": {
+      "time": [
+        "2026-11-15",
+        "2026-11-16",
+        "2026-11-17",
+        "2026-11-18",
+        "2026-11-19",
+        "2026-11-20",
+        "2026-11-21",
+        "2026-11-22",
+        "2026-11-23",
+        "2026-11-24"
+      ],
+      "precipitation_sum": [
+        0,
+        0,
+        0,
+        0,
+        0.1,
+        12.3,
+        2.3,
+        0,
+        5.1,
+        0
+      ]
+    },
+    "units": {
+      "time": "iso8601",
+      "precipitation_sum": "mm"
+    },
+    "requested_location": {
+      "latitude": -32.2736,
+      "longitude": 148.4084
+    },
+    "note": "Grid cell reanalysis; not local rain gauge, not runoff or flood forecast; excludes 28 November storm."
+  },
+  "nearest_pond_history": {
+    "id": "r6382f5s4_v3",
+    "source": "https://data.dea.ga.gov.au/derivative/dea_waterbodies/3-0-0/timeseries/r638/r6382f5s4_v3.csv",
+    "valid_observations": 1064,
+    "missing_or_invalid": 786,
+    "first_valid": "1986-08-21T23:17:04Z,0.0,0.0",
+    "latest_valid": "2026-11-15T23:55:49Z,20.0,1.0"
+  }
+}
