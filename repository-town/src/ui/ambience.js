@@ -312,7 +312,7 @@ export function createAmbience() {
   //   surface: what's underfoot (see world/surfaces.js); stepPhase: the camera bob phase (a step lands each
   //   time it passes the bottom of the bob); moving/running/crouching/airborne: the player's state;
   //   hour: 0–24 (for the dawn rooster).
-  function update(dt, { day, busy = 0, truck = Infinity, indoors = false, room = '', weather = 'sunny', water: waterNear = 0, surface = 'grass', stepPhase, moving = false, running = false, crouching = false, airborne = false, hour = 12, dayNumber = 0, vehicle = null, sheepDistance = Infinity, cowDistance = Infinity, crossingDistance = Infinity, crossingWalk = false }) {
+  function update(dt, { day, busy = 0, truck = Infinity, indoors = false, room = '', weather = 'sunny', water: waterNear = 0, inWater = false, surface = 'grass', stepPhase, moving = false, running = false, crouching = false, airborne = false, hour = 12, dayNumber = 0, vehicle = null, sheepDistance = Infinity, cowDistance = Infinity, crossingDistance = Infinity, crossingWalk = false }) {
     if (!ctx || !on) return;
     if (ctx.state === 'suspended') ctx.resume();
     const now = ctx.currentTime;
@@ -374,7 +374,7 @@ export function createAmbience() {
     if (day < 0.3 && now > nextFrog) { frog(0.03 * (1 - day * 3) * out_ * (0.4 + 0.6 * Math.max(waterNear, rainy ? 0.7 : 0.15))); nextFrog = now + 1.2 + Math.random() * 3.5 / (rainy ? 2 : 1); }
 
     // Footsteps: one each time the camera bob passes its lowest point, so feet and view agree.
-    const wet = rainy && !indoors;
+    const wet = (rainy && !indoors) || inWater;   // inWater: wading or swimming in the Macquarie (NR-RIVER-001)
     if (airborne) wasAirborne = true;
     else if (wasAirborne) { wasAirborne = false; landing(surface, indoors); }
     if (!airborne && moving) {
