@@ -1,6 +1,8 @@
 import {createPopulationView} from './population-view.js';
 import { buildPubFacade, PUB_ENVELOPE } from './pub-envelope.js';
 import { townDate } from './town-calendar.js';
+import { createReplayController, replayRainPosition } from './dubboiot-replay.js';
+import { createReplayClouds } from './dubboiot-clouds.js';
 import { solarPosition, solarDaylight, solarWarmth } from './solar-position.js';
 import { buildExpansionFacade } from './town-expansion-facades.js';
 import { buildPostFacade } from './post-facade.js';
@@ -622,6 +624,10 @@ function makeStars() {
 export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, activity }) {
   const homes = [...town.lots.values()].map((l) => ({ coordinate: l.house.coordinate, name: l.house.name, door: { x: l.doorPos.x, z: l.doorPos.z } }));
   const life = new TownLife({ homes });
+  let replayStorage; try { replayStorage = localStorage; } catch {}
+  const replay = createReplayController(replayStorage);
+  const replayClouds = createReplayClouds(THREE, scene);
+  let renderedWeather = null;
   let saved = null; try { saved = JSON.parse(localStorage.getItem(STORE)); } catch { /* blocked storage */ }
   // A save that is malformed or from a newer version is left untouched in storage rather than overwritten.
   let saveBlocked = false;
@@ -1062,6 +1068,7 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
   // Rain falls in a box around the player on rainy days.
   const rainPos = new Float32Array(1500 * 3);
   for (let i = 0; i < 1500; i++) { rainPos[i * 3] = (Math.random() - 0.5) * 60; rainPos[i * 3 + 1] = Math.random() * 22; rainPos[i * 3 + 2] = (Math.random() - 0.5) * 60; }
+  const proceduralRainPos = rainPos.slice(); let usedHistoricalRain = false;
   const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
   const rain = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xaac4dd, size: 0.12, transparent: true, opacity: 0.6, depthWrite: false }));
   rain.visible = false; rain.frustumCulled = false; scene.add(rain);
@@ -1110,7 +1117,7 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
       const d=Math.hypot(p.v.x-player.pos.x,p.v.z-player.pos.z);
       p.v.engaged=inTown&&!p.v.inside&&talkingTo===p&&conversationElapsed<15&&d<4.2;
     }
-    let minutes = Math.min(dt, 0.25) * life.speed / SEC_PER_MIN;
+    let minutes = replay.preview ? 0 : Math.min(dt, 0.25) * life.speed / SEC_PER_MIN;
     while (minutes > 0) { const step = Math.min(minutes, 0.5); life.tick(step); minutes -= step; }
     if ((saveTimer += dt) > 10) { saveTimer = 0; save(); }
     const m = life.minute;
@@ -1125,15 +1132,20 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
     // Sky and lights follow the clock everywhere; indoors only the town's state changes.
     // Solar coordinates are computed from Narromine's civil date and in-game
     // clock, NOT from the player's device time. Daylight and dawn now vary by season.
-    const solar = solarPosition(townDate(life.day), m);
-    lastSolar = { ...solar, gameDay: life.day, gameMinute: m };
+    const historical = replay.sample(life.day, m);
+    const visualDay = historical?.day ?? life.day, visualMinute = historical?.minute ?? m;
+    const solar = solarPosition(townDate(visualDay), visualMinute);
+    lastSolar = { ...solar, gameDay: visualDay, gameMinute: visualMinute };
     const day = solarDaylight(solar.elevation), dark = THREE.MathUtils.clamp((0.55 - day) / 0.45, 0, 1);
     // Name boards and opening-hours plaques are floodlit after dark, so they stay readable.
     // All single-mesh and batched sign atlases are lit by setLighting below.
     // A batched atlas is a THREE.Group, with no .material of its own.
     const dusk = solarWarmth(solar.elevation) * 0.50;
     bg.copy(NIGHT_SKY).lerp(DAY_SKY, day).lerp(DUSK, dusk);
-    const weather = life.civic.weather, overcast = weather === 'rainy' ? 0.55 : weather === 'cloudy' ? 0.3 : 0;
+    const weather = historical?.weather ?? life.civic.weather;
+    renderedWeather = weather;
+    const overcast = historical ? Math.min(0.85, historical.cloudPct / 100 * 0.82) : weather === 'rainy' ? 0.55 : weather === 'cloudy' ? 0.3 : 0;
+    replayClouds.update(historical, skyCam, day, (inTown || !!view) && !overview);
     if (overcast) bg.lerp(GREY.clone().multiplyScalar(0.3 + 0.7 * day), overcast);
     if (inTown && !overview) { scene.background.copy(bg); fog.color.copy(bg); }
     else if (view) fog.color.copy(bg);
@@ -1150,10 +1162,21 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
       new THREE.Vector3(solar.direction.x, solar.direction.y, solar.direction.z), 132);
     stars.visible = moon.visible = (inTown || !!view) && dark > 0.2 && !overcast;
     rain.visible = (inTown || !!view) && !overview && weather === 'rainy';
+    rain.material.opacity = historical ? Math.min(0.75, 0.25 + historical.precipitationMm * 0.1) : 0.6;
+    rain.geometry.setDrawRange(0, historical ? Math.min(1500, Math.ceil(historical.precipitationMm * 360)) : 1500);
+    if (!historical && usedHistoricalRain) {
+      rain.geometry.attributes.position.array.set(proceduralRainPos);
+      rain.geometry.attributes.position.needsUpdate = true;
+      usedHistoricalRain = false;
+    }
     if (rain.visible) {
       rain.position.set(skyCam.position.x, 0, skyCam.position.z);
       const a2 = rain.geometry.attributes.position;
-      for (let i = 0; i < a2.count; i++) { let y = a2.getY(i) - dt * 14; if (y < 0) y += 22; a2.setY(i, y); }
+      for (let i = 0; i < a2.count; i++) {
+        if (historical) { const p = replayRainPosition(i, historical.at); a2.setXYZ(i, p.x, p.y, p.z); }
+        else { let y = a2.getY(i) - dt * 14; if (y < 0) y += 22; a2.setY(i, y); }
+      }
+      usedHistoricalRain = !!historical;
       a2.needsUpdate = true;
     }
     if (stars.visible) { stars.position.copy(skyCam.position); stars.material.opacity = Math.min(1, dark * 1.2);
@@ -1300,7 +1323,7 @@ export function createTownLife({ scene, town, makeLabel, sky, hemi, sun, fog, ac
     }); // real rolling-stock footprint, including wagons
     return boxes;
   };
-  return { railClearanceConflicts,railBarrierColliders, life, group, colliders, spots, seats, people, populationView, residentModels, update, save, events, skyColour: bg, skyParts: [stars, rain, moon, sunDisc], solarState:()=>lastSolar, building: (id) => buildings.get(id) || [], placeFront: (id) => { const p = life.place(id); return p.side === 'north' ? { x:p.x,z:p.front.z,yaw:Math.PI } : p.side === 'south' ? { x: p.x, z: FIELD_Z0 - 4.4, yaw: Math.PI } : { x: p.x, z: LOT8_Z + 12.6, yaw: 0 }; } };
+  return { railClearanceConflicts,railBarrierColliders, life, group, colliders, spots, seats, people, populationView, residentModels, update, save, events, skyColour: bg, skyParts: [stars, rain, moon, sunDisc, replayClouds.group], replay, visualWeather:()=>renderedWeather ?? life.civic.weather, solarState:()=>lastSolar, building: (id) => buildings.get(id) || [], placeFront: (id) => { const p = life.place(id); return p.side === 'north' ? { x:p.x,z:p.front.z,yaw:Math.PI } : p.side === 'south' ? { x: p.x, z: FIELD_Z0 - 4.4, yaw: Math.PI } : { x: p.x, z: LOT8_Z + 12.6, yaw: 0 }; } };
 }
 
 // What a villager calls out as the player passes, from the time of day and what they're up to.

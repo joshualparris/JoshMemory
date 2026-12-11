@@ -121,6 +121,29 @@
     </select>
     <p id="town-activity-description">Calm gives you more space: fewer background people, cars and parked vehicles. Shops, staff, quests and saved progress stay intact. Existing cars finish their journeys; parked traffic updates within a few seconds. Saved on this device.</p>
   </fieldset>
+  <fieldset><legend>Historical environment</legend>
+    <label><input id="dubboiot-toggle" type="checkbox"> DubboIOT Mode</label>
+    <p id="dubboiot-status">Off — original simulated weather</p>
+    <div id="dubboiot-options" hidden>
+      <p>Replay modelled Narromine weather from 26 October to 4 December 2026. Clouds are reconstructed, not exact historical cloud positions. No archived lightning is available.</p>
+      <label for="dubboiot-day">Preview game day</label>
+      <input id="dubboiot-day" type="number" min="1" max="40" value="1" step="1">
+      <label for="dubboiot-minute">Preview minute of day</label>
+      <input id="dubboiot-minute" type="range" min="0" max="1439" step="1" value="420">
+      <button id="dubboiot-preview" type="button">Pause town clock / preview weather</button>
+      <button id="dubboiot-rewind" type="button">Weather back 1 hour</button>
+      <button id="dubboiot-resume" type="button">Return to game clock</button>
+      <p>Weather preview does not undo purchases, player movement or other town state.</p>
+      <p><strong>Saved town checkpoints (experimental)</strong></p>
+      <p>While on foot outdoors, record a bounded checkpoint every 30 game minutes. Restoring reloads supported saved progress including town time, inventory, economy and position. Transient physics, unsaved state and chat history are not restored. History is held in this tab until reload.</p>
+      <button id="dubboiot-capture" type="button">Capture checkpoint now</button>
+      <label for="dubboiot-checkpoint">Earlier saved checkpoint</label>
+      <select id="dubboiot-checkpoint"></select>
+      <button id="dubboiot-restore" type="button" disabled>Restore checkpoint and reload</button>
+      <button id="dubboiot-backup" type="button" hidden>Download pre-rewind recovery backup</button>
+      <p id="dubboiot-dataset"></p><a id="dubboiot-source" target="_blank" rel="noopener">Warehouse dataset API</a>
+    </div>
+  </fieldset>
   <fieldset><legend>Saved progress</legend>
     <p>Your game saves automatically on this device. No account is needed.</p>
     <a id="settings-save-transfer" class="btn-link" href="release.html" target="_blank" rel="noopener">Back up or restore your save</a>
