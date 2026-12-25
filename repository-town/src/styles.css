@@ -1,6 +1,11 @@
 :root { --panel: #101a2cee; --line: #8197b7; --ink: #fff; --accent: #7fe0ff; }
 #town-activity { display:block; width:100%; min-height:44px; margin-top:8px; padding:8px 10px; font:inherit; color:var(--ink); background:#1d344d; border:1px solid var(--line); border-radius:8px; }
 #town-activity:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+.region-switch { display:flex; align-items:center; gap:7px; margin:0 0 7px; }
+.region-switch label { flex:0 0 auto; font-size:11px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; opacity:.78; }
+.region-switch select { flex:1; min-width:0; padding:7px 10px; color:var(--ink); background:#16344d; border:1px solid #7fe0ff99; border-radius:999px; font:inherit; font-weight:650; }
+.region-switch select:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+@media (max-width:600px) { .region-switch select { font-size:12px; padding:6px 9px; } .region-switch { gap:5px; } }
 [hidden] { display: none !important; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #90c8ef; color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }

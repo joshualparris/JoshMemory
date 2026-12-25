@@ -120,6 +120,7 @@ import { createExpedition } from './adventure/expedition.js';
 import { createFirstDayTracker } from './ui/first-day-tracker.js';
 import { createPerfMeter } from './ui/perf-meter.js';
 import { createMultiplayer } from './multiplayer/client.js';
+import { mountRegionSelector } from './ui/region-selector.js';
 
 const $ = (id) => document.getElementById(id);
 const loading = window.TownLoading;
@@ -1174,6 +1175,7 @@ async function start() {
       status("Outside the porch doors of St Mary's Anglican Church, 148 Dandaloo Street. Walk to the doors to go in.");
       $('search').blur();return;
     }
+    if (/^(?:geurie|lantern road|bald hill)\b/.test(q)) { if(driving.driving){status('Park and get out before fast travel.');return;} window.location.href = 'geurie.html'; $('search').blur(); return; }
     if (/^narromine\b|dandaloo/.test(q)) { if(driving.driving){status('Park and get out before fast travel.');return;} closePanel(); setOverview(false); player.place(NARROMINE_ARRIVAL.x, NARROMINE_ARRIVAL.z, NARROMINE_ARRIVAL.yaw); status('Dandaloo Street, Narromine — 40 km west of Dubbo along the Mitchell Highway (about 90 seconds by car here).'); $('search').blur(); return; }
     const homeQ = q.split(' · ')[0];
     const home = !p && !h && (PLAN_HOMES.find((x) => lower(homeLabel(x)) === q || lower(x.country) === homeQ || lower(x.address) === q) || (!near && !named && homeQ.length >= 3 && PLAN_HOMES.find((x) => lower(x.country).startsWith(homeQ))));
@@ -2426,6 +2428,21 @@ async function start() {
   $('btn-streetview')?.addEventListener('click', (e) => {
     e.currentTarget.href = `narromine-compare.html?x=${player.pos.x.toFixed(1)}&z=${player.pos.z.toFixed(1)}&yaw=${player.yaw.toFixed(3)}`;
   });
+  // Region travel: Repository Town stays the hub; Narromine is the existing highway town;
+  // Geurie is an independently loaded Lantern Road region page sharing the engine modules.
+  const chooseRegion = (id) => {
+    if (id === 'geurie') { window.location.href = 'geurie.html'; return true; }
+    if (id === 'narromine') {
+      if (driving.driving) { status('Park and get out before fast travel.'); return false; }
+      closePanel(); setOverview(false); player.place(NARROMINE_ARRIVAL.x, NARROMINE_ARRIVAL.z, NARROMINE_ARRIVAL.yaw);
+      status('Dandaloo Street, Narromine — 40 km west of Dubbo along the Mitchell Highway (about 90 seconds by car here).');
+      return true;
+    }
+    if (id === 'town') { window.location.href = 'index.html'; return true; }
+    return false;
+  };
+  mountRegionSelector($('region-select'), { current: 'town', onSelect: chooseRegion });
+  if (new URLSearchParams(location.search).get('region') === 'narromine') requestAnimationFrame(() => chooseRegion('narromine'));
   window.__town = {
     multiplayer:()=>multiplayer.info(),
     activity: () => ({ mode: activity.mode, ...activity.limits,

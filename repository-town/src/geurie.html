@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Lantern Road: a fictional 3D adventure through real Geurie village and Bald Hill Reserve, inside Repository Town.">
+<title>Lantern Road — Geurie · Repository Town</title>
+<link rel="stylesheet" href="geurie.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<canvas id="scene" aria-label="3D Lantern Road adventure at Geurie and Bald Hill Reserve"></canvas>
+
+<div id="loading" role="status" aria-live="polite">
+  <div class="loading-card">
+    <div class="lantern-mark" aria-hidden="true">🏮</div>
+    <p class="kicker">Repository Town · Regional world</p>
+    <h1>Lantern Road <span>Geurie</span></h1>
+    <p id="loading-text">Laying out the village…</p>
+    <div class="loading-bar"><span id="loading-progress"></span></div>
+    <p class="loading-note">Real streets, railway and Bald Hill terrain · fictional story and characters</p>
+  </div>
+</div>
+
+<header id="ghud" aria-label="Lantern Road game controls and status">
+  <div class="ghud-brand">
+    <a href="index.html" class="back-link" title="Return to Repository Town">Repository Town</a>
+    <span class="crumb">›</span>
+    <strong>Lantern Road</strong>
+    <span class="place-pill">Geurie</span>
+  </div>
+  <div class="region-switch">
+    <label for="region-select">Region</label>
+    <select id="region-select" title="Switch to another independently loaded region"></select>
+  </div>
+  <div class="ghud-stats">
+    <span id="clock" title="Evening in Geurie">18:20</span>
+    <span id="gold" title="Silver">12 silver</span>
+    <span id="level" title="Level and experience">Lv 1</span>
+    <span class="hp-stat" title="Health"><span class="tiny">HP</span><span class="bar"><span id="hp-fill"></span></span><b id="hp-text">24/24</b></span>
+  </div>
+  <nav class="ghud-actions" aria-label="Menus">
+    <button id="btn-journal" type="button" title="Journal (J)">📖 Journal</button>
+    <button id="btn-party" type="button" title="Party (P)">👥 Party</button>
+    <button id="btn-help" type="button" title="How to play">?</button>
+  </nav>
+</header>
+
+<aside id="quest-tracker" aria-live="polite">
+  <p class="kicker">The Unlit Lantern</p>
+  <h2 id="quest-title">Find your footing</h2>
+  <ul id="quest-list"></ul>
+  <button id="btn-quest-more" type="button">Open journal</button>
+</aside>
+
+<aside id="minimap-wrap" aria-label="Map of Geurie and Bald Hill">
+  <canvas id="minimap" width="192" height="240"></canvas>
+  <span id="minimap-label">Geurie</span>
+</aside>
+
+<div id="prompt" hidden><kbd>E</kbd><span id="prompt-text"></span></div>
+<div id="hint">WASD move · mouse drag to look · Shift run · E interact · Esc close</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="touch" hidden>
+  <div id="stick" aria-hidden="true"><div id="knob"></div></div>
+  <div class="touch-actions">
+    <button id="t-run" type="button" aria-label="Toggle run" aria-pressed="false">🏃</button>
+    <button id="t-crouch" type="button" aria-label="Toggle crouch" aria-pressed="false">🧎</button>
+    <button id="t-jump" type="button" aria-label="Jump">⤒</button>
+    <button id="t-view" type="button" aria-label="Switch view">👁</button>
+    <button id="t-use" type="button" class="use" aria-label="Interact">✋</button>
+  </div>
+</div>
+
+<div id="panel" hidden>
+  <div class="modal-card" id="panel-card" role="dialog" aria-modal="true" aria-labelledby="panel-title">
+    <button id="panel-close" type="button" aria-label="Close panel">✕</button>
+    <p id="panel-kicker" class="kicker"></p>
+    <h2 id="panel-title"></h2>
+    <div id="panel-body"></div>
+    <div id="panel-actions" class="panel-actions"></div>
+  </div>
+</div>
+
+<noscript><p class="noscript">Lantern Road needs JavaScript for its 3D world. <a href="index.html">Return to Repository Town</a>.</p></noscript>
+<script type="module" src="geurie.js"></script>
+</body>
+</html>
