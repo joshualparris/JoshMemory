@@ -1,3 +1,9 @@
+# Geurie — Lantern Road 3D region
+
+## 2026-12-25 — START / CLAIM
+
+Owner: DeepSeek Harness (lead). Branch `feat/geurie-lantern-road-20261225`, baseline main `f7b78772`. Scope: first playable Lantern Road region at Geurie and Bald Hill Reserve; stand-alone independently loaded 3D page sharing Repository Town engine modules, plus a region selector and travel hook on the main game. Geography and building footprints are evidence-based; fictional quest, NPCs, encounters and interiors are labelled as such. Tests, screenshots, merge and live verification pending. Next: generate geodata, build region, gameplay, verify.
+
 # Generic-only business realism — implementation checkpoint 2026-11-07
 
 APPROVED QA RELEASE DEPLOYED AND VERIFIED: Joshua approved the exact separate path at 08:56 AEDT 2026-11-07. Live https://parris-tech-services.github.io/Repository-town-playtest/qa/generic-buildings-20261107/ ; generated-site commit `27d111d7187480d8dc8b4e9b99a0fb96a26316bb`, successful Pages run https://github.com/Parris-Tech-Services/Repository-town-playtest/actions/runs/42300839865 . Hosted release source `2eada8d7a88a0ab2a7820f0a144b56b25fbfd07a` and content `e01a264720a60f920752efbfefa43625ad292efc1215c344013ad609dd75c186` match the approved immutable snapshot. Ten key hosted runtime assets SHA-256-match their release entries. Fresh desktop: actual salon street walk-in, E service panel, walk-out and same-position indoor reload PASS. Fresh 375×812 touch emulation: actual joystick entry into laundry and exit back to town PASS; Calm selected, no overflow, no page exceptions or HTTP failures in either hosted context. Screenshots inspected. This is NOT physical-handset/FPS certification or production acceptance.
