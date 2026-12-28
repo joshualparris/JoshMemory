@@ -2216,7 +2216,9 @@ async function start() {
         const someone = streetNPCs.some((n) => n.npc.coordinate === d.userData.coordinate && near(n.pos, 2.8)) || townLife.people.some((p) => p.v.home.coordinate === d.userData.coordinate && near(p.v, 2.2));
         const target = dist < 3.2 || someone ? 1 : 0; d.userData.open += (target - d.userData.open) * Math.min(1, dt * 5); d.rotation.y = d.userData.open * 1.55;
       }
-      if(!driving.driving)for (const z of town.doorZones) {
+      // Door sensors use only x/z. An aircraft crossing overhead must stay outdoors.
+      const onFootAtDoors=!flight.flying&&!driving.driving;
+      if(onFootAtDoors)for (const z of town.doorZones) {
         if (player.pos.x > z.x0 && player.pos.x < z.x1 && player.pos.z > z.z0 && player.pos.z < z.z1) {
           const d = town.doors.find((d) => d.userData.coordinate === z.coordinate);
           if (d.userData.open > 0.6) { enter(z.coordinate, true); break; }
@@ -2224,7 +2226,7 @@ async function start() {
       }
       // World-homes use the SAME actual front-door plane for entry and exit.
       // The 195 houses have compact rooms inside their exterior footprints.
-      if(mode==='town' && !overview && !driving.driving){
+      if(mode==='town' && !overview && onFootAtDoors){
         for(const home of masterplan.homes){
           if(countryEntrance(home,player.pos)){
             enterCountryHome(home,true); break;
@@ -2234,7 +2236,7 @@ async function start() {
       // Walk into an actual 3D shop interior when crossing the open shopfront.
       // The outside facades are collision solids, so the transition happens
       // just in front of their door (not inside an inaccessible wall).
-      if(mode==='town' && !overview && !driving.driving){
+      if(mode==='town' && !overview && onFootAtDoors){
         for(const site of town.campuses || []){
           const outsideWest=site.entryAxis==='west' &&
             Math.abs(player.pos.z-site.entry.z)<1.3 &&
@@ -2245,9 +2247,9 @@ async function start() {
           if(outsideWest||outsideNorth){enterCampus(site.id,true);break;}
         }
       }
-      if(mode==='town' && !overview && !driving.driving && nearNarrominePostOfficeDoor(player.pos)) enterNarrominePostOffice();
-      if(mode==='town' && !overview && !driving.driving && nearNarromineColesDoor(player.pos)) enterNarromineColes();
-      if(mode==='town' && !overview && !driving.driving && player.pos.x<-2640){
+      if(mode==='town' && !overview && onFootAtDoors && nearNarrominePostOfficeDoor(player.pos)) enterNarrominePostOffice();
+      if(mode==='town' && !overview && onFootAtDoors && nearNarromineColesDoor(player.pos)) enterNarromineColes();
+      if(mode==='town' && !overview && onFootAtDoors && player.pos.x<-2640){
         // Rearm even when a nearby home sensor wins over the workplace sensor.
         // A cancelled chooser must remain dismissed until the player walks
         // outside the held doorway and returns.
@@ -2257,8 +2259,8 @@ async function start() {
         const d=narromineHomes.near(player.pos);
         if(d)enterNarromineHome(d);else approachNarromineWorkplace();
       }
-       if(mode==='town' && !overview && !driving.driving && nearStMarysDoor(player.pos)) enterStMarys();
-      if(mode==='town' && !overview && !driving.driving){
+       if(mode==='town' && !overview && onFootAtDoors && nearStMarysDoor(player.pos)) enterStMarys();
+      if(mode==='town' && !overview && onFootAtDoors){
         for(const place of life.places.values()){
           if(place.kind!=='park'&&atCivicEntrance(place,player.pos)){
             if(!enterShop(place.id, true)){

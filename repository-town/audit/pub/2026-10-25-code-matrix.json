@@ -19,7 +19,7 @@
     "repository-town/tests/shop-interiors.mjs": "0ca369aa2d241c152edb841c1125aa9319241a0d",
     "repository-town/src/world/pub-history.js": "484804db55201b6e290ffb2d484559f848cec930",
     "repository-town/src/world/pub-envelope.js": "fc0230ee033661ee9503b40e6090f91ca8f27444",
-    "repository-town/src/main.js": "93f2bbfbec6193444dd483f5cfcfa752f8280651",
+    "repository-town/src/main.js": "9adf07c6a1c31552fde4ad104c5d9c2044e67b1b",
     "repository-town/src/world/pub-service-visuals.js": "d6bdd11a39de45319a74d833df775306d5bfb69b",
     "repository-town/src/world/pub-physical-plan-2026.js": "afd7f2d3f3b51d446dbcbf3de0b2228bf1284997",
     "repository-town/src/ui/pub-standards-panel.js": "ca913a07cd946bc7a72325a7cbcbfda1a691d91c",
@@ -1389,7 +1389,7 @@
       "changedFiles": [
         "repository-town/src/main.js"
       ],
-      "finding": "Reviewed main.js from 52bd9d049e7a2ed055dfb1d17b21ffc2c644d581 to 93f2bbfbec6193444dd483f5cfcfa752f8280651. Multiplayer adds presence and overlay handling. Fly Now temporarily hides the interior and suspends position writes after saving the original room. Return restores the same room and pose. Neither change alters pub floor access, service rules, exits, geometry or compliance findings. The shortcut is not a simulated evacuation route."
+      "finding": "Reviewed main.js from 52bd9d049e7a2ed055dfb1d17b21ffc2c644d581 to 9adf07c6a1c31552fde4ad104c5d9c2044e67b1b. Multiplayer adds presence and overlay handling. Fly Now temporarily hides the interior and suspends position writes after saving the original room. Return restores the same room and pose. Airborne and taxiing players cannot trigger ground entrances by crossing their horizontal coordinates. No changes to on-foot pub floor access, service rules, exits, geometry or compliance findings. The shortcut is not a simulated evacuation route."
     }
   ]
 }
