@@ -38,7 +38,9 @@ try{
    const awayPose=targets[0].out;
    assert(awayPose,'shared game door has a collider-safe outside approach');
    await page.evaluate(d=>window.__town.place(d.x,d.z,0),awayPose);
-   await page.waitForTimeout(500);
+   // Rearming runs in the game loop. Software WebGL can take over 500 ms
+   // per frame, so ensure the outside pose has been processed before retrying.
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
    const outsideBeforeRetry=await page.evaluate(()=>window.__town.state());
    assert.equal(outsideBeforeRetry.mode,'town',kind+': walked clear of shared door without entering another building');
    await approach();

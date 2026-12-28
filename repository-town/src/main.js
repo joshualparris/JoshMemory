@@ -1886,7 +1886,8 @@ async function start() {
   } else { spawn(); status('Welcome! Walk up to the Town Guide or any front door to begin.'); }
   syncDiscoveryCount();
   let saveTimer = 0;
-  const save = () => writeSave({ pos: { x: player.pos.x, z: player.pos.z }, yaw: player.yaw, inside: inside&&!inside.place?inside.house.coordinate:null, insideShop:inside?.place?.id||null, visited: [...visited] });
+  let quickFlight=false;
+  const save = () => !quickFlight && writeSave({ pos: { x: player.pos.x, z: player.pos.z }, yaw: player.yaw, inside: inside&&!inside.place?inside.house.coordinate:null, insideShop:inside?.place?.id||null, visited: [...visited] });
   // Optional server presence, never a source of truth for local NPCs or saves.
   const multiplayer=createMultiplayer({
     THREE,townGroup:town.group,
@@ -2005,7 +2006,7 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
-    if (input.consume('map')) setOverview(!overview);
+    if (input.consume('map')&&!flight.flying) setOverview(!overview);
     if (input.consume('back')) { if (multiplayer.isOpen()) multiplayer.close(); else if (companion.isOpen()) companion.close(); else if (expedition.isOpen()) expedition.dismiss(); else if (npcChat.isOpen()) npcChat.close(); else if (yarns.isOpen()) yarns.close(); else if (!$('npc-roster').hidden) $('npc-roster').hidden = true; else if (panelOpen) closePanel(); else if (!$('settings').hidden) closeSettings(); else if (!$('help').hidden) $('help').hidden = true; else setOverview(false); }
     if(expedition.isOpen()){input.keys.clear();input.takeLook();input.pressed.delete('use');}
     if (overview) {
@@ -2020,6 +2021,7 @@ async function start() {
       else if(driving.driving&&input.consume('view'))status(driving.cycleView());
       else input.consume('view');
       if(driving.driving&&input.consume('lane')){status(driving.toggleLaneAssist());showLane();} else input.consume('lane');
+      $('fly-now').hidden=flight.flying||driving.driving||yard.driving||trains.driving;
       laneBtn.hidden=!driving.driving;
       // Jump, run and crouch do nothing in a vehicle: show ✋ and 🎥 only, clear of the minimap.
       $('t-view').hidden=!(driving.driving||flight.flying);
@@ -2214,7 +2216,9 @@ async function start() {
         const someone = streetNPCs.some((n) => n.npc.coordinate === d.userData.coordinate && near(n.pos, 2.8)) || townLife.people.some((p) => p.v.home.coordinate === d.userData.coordinate && near(p.v, 2.2));
         const target = dist < 3.2 || someone ? 1 : 0; d.userData.open += (target - d.userData.open) * Math.min(1, dt * 5); d.rotation.y = d.userData.open * 1.55;
       }
-      if(!driving.driving)for (const z of town.doorZones) {
+      // Door sensors use only x/z. An aircraft crossing overhead must stay outdoors.
+      const onFootAtDoors=!flight.flying&&!driving.driving;
+      if(onFootAtDoors)for (const z of town.doorZones) {
         if (player.pos.x > z.x0 && player.pos.x < z.x1 && player.pos.z > z.z0 && player.pos.z < z.z1) {
           const d = town.doors.find((d) => d.userData.coordinate === z.coordinate);
           if (d.userData.open > 0.6) { enter(z.coordinate, true); break; }
@@ -2222,7 +2226,7 @@ async function start() {
       }
       // World-homes use the SAME actual front-door plane for entry and exit.
       // The 195 houses have compact rooms inside their exterior footprints.
-      if(mode==='town' && !overview && !driving.driving){
+      if(mode==='town' && !overview && onFootAtDoors){
         for(const home of masterplan.homes){
           if(countryEntrance(home,player.pos)){
             enterCountryHome(home,true); break;
@@ -2232,7 +2236,7 @@ async function start() {
       // Walk into an actual 3D shop interior when crossing the open shopfront.
       // The outside facades are collision solids, so the transition happens
       // just in front of their door (not inside an inaccessible wall).
-      if(mode==='town' && !overview && !driving.driving){
+      if(mode==='town' && !overview && onFootAtDoors){
         for(const site of town.campuses || []){
           const outsideWest=site.entryAxis==='west' &&
             Math.abs(player.pos.z-site.entry.z)<1.3 &&
@@ -2243,9 +2247,9 @@ async function start() {
           if(outsideWest||outsideNorth){enterCampus(site.id,true);break;}
         }
       }
-      if(mode==='town' && !overview && !driving.driving && nearNarrominePostOfficeDoor(player.pos)) enterNarrominePostOffice();
-      if(mode==='town' && !overview && !driving.driving && nearNarromineColesDoor(player.pos)) enterNarromineColes();
-      if(mode==='town' && !overview && !driving.driving && player.pos.x<-2640){
+      if(mode==='town' && !overview && onFootAtDoors && nearNarrominePostOfficeDoor(player.pos)) enterNarrominePostOffice();
+      if(mode==='town' && !overview && onFootAtDoors && nearNarromineColesDoor(player.pos)) enterNarromineColes();
+      if(mode==='town' && !overview && onFootAtDoors && player.pos.x<-2640){
         // Rearm even when a nearby home sensor wins over the workplace sensor.
         // A cancelled chooser must remain dismissed until the player walks
         // outside the held doorway and returns.
@@ -2255,8 +2259,8 @@ async function start() {
         const d=narromineHomes.near(player.pos);
         if(d)enterNarromineHome(d);else approachNarromineWorkplace();
       }
-       if(mode==='town' && !overview && !driving.driving && nearStMarysDoor(player.pos)) enterStMarys();
-      if(mode==='town' && !overview && !driving.driving){
+       if(mode==='town' && !overview && onFootAtDoors && nearStMarysDoor(player.pos)) enterStMarys();
+      if(mode==='town' && !overview && onFootAtDoors){
         for(const place of life.places.values()){
           if(place.kind!=='park'&&atCivicEntrance(place,player.pos)){
             if(!enterShop(place.id, true)){
@@ -2652,6 +2656,47 @@ async function start() {
       time: s.time, prompt: $('prompt').hidden ? null : $('prompt').textContent,
       panel: s.panel, needs: s.needs, traffic: narromineTraffic.count });
   };
+  function flyNow(){
+    if(flight.flying||driving.driving||yard.driving||trains.driving)return;
+    const origin={pos:player.pos.clone(),yaw:player.yaw,pitch:player.pitch,
+      inside,mode,world,overview,background:scene.background.clone()};
+    save();
+    quickFlight=true;
+    input.releaseMouse();
+    closePanel();
+    expedition.dismiss();
+    if(inside){
+      inside.group.visible=false;
+      inside=null;
+      mode='town';
+      world=townWorld;
+      town.group.visible=true;
+      scene.background.set(SKY);
+    }
+    setOverview(false);
+    document.body.classList.add('quick-flight');
+    flight.flyNow(()=>{
+      document.body.classList.remove('quick-flight');
+      ({inside,mode,world}=origin);
+      if(inside){
+        inside.group.visible=true;
+        town.group.visible=false;
+        scene.background.copy(origin.background);
+      }
+      player.pos.copy(origin.pos);
+      player.yaw=origin.yaw;
+      player.pitch=origin.pitch;
+      setOverview(origin.overview);
+      quickFlight=false;
+      const url=new URL(location.href);
+      if(url.searchParams.get('mode')==='flight'){
+        url.searchParams.delete('mode');
+        history.replaceState(history.state,'',url);
+      }
+    });
+  }
+  $('fly-now').onclick=flyNow;
+  if(new URLSearchParams(location.search).get('mode')==='flight')flyNow();
   started = true;
   if (loading) await loading.finish();
   else $('loading').hidden = true;

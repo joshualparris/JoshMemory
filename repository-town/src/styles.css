@@ -253,3 +253,21 @@ body.playing #first-day, body.overview #first-day { display: none !important; }
 #perf-meter .dim { opacity: .7; }
 #perf-meter .perf-smooth { color: #6fdc8c; } #perf-meter .perf-playable { color: #ffd166; } #perf-meter .perf-stutters { color: #ff7a7a; }
 @media (max-width: 700px) { #perf-meter { top: max(80px, calc(env(safe-area-inset-top) + 70px)); bottom: auto; max-width: calc(100vw - 190px); font-size: 10px; padding: 4px 6px; } }
+
+#fly-now { background:#ffda77; color:#102337; font-weight:750; white-space:nowrap; }
+#hud:not(.hud-minimised) .hud-heading { flex-wrap:wrap; }
+#hud.hud-minimised #fly-now { position:absolute; top:calc(100% + 5px); left:0; }
+.quick-flight :is(#hud,#touch,#minimap,#prompt,#game-compass,#first-day) { display:none !important; }
+.quick-flight #narromine-flight-hud {
+  top:max(8px,env(safe-area-inset-top)) !important;
+  right:max(8px,env(safe-area-inset-right)) !important;
+  max-width:min(352px,96vw) !important;
+  max-height:94dvh; overflow:auto;
+}
+@media (pointer:coarse) and (orientation:portrait) {
+  .quick-flight #narromine-flight-hud { top:auto !important; bottom:max(8px,env(safe-area-inset-bottom)); }
+}
+@media (orientation:landscape) and (max-height:480px) {
+  .quick-flight #narromine-flight-hud { font-size:11px !important; line-height:1.2 !important; }
+  .quick-flight #narromine-flight-hud button { padding:4px !important; }
+}

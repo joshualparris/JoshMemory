@@ -1,0 +1,118 @@
+// Real Chromium/WebGL acceptance for Narromine aircraft on desktop and phone.
+// Build first: npm run build. Local server is started automatically.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import {chromium,devices} from 'playwright';
+import {startStaticServer} from '../tools/narromine-visual-qa/run.mjs';
+
+const out=process.env.FLIGHT_SCREENSHOT_DIR||'test-results/narromine-flight';
+fs.mkdirSync(out,{recursive:true});
+const ext=process.env.TOWN_URL||'';
+const server=ext?null:await startStaticServer(path.resolve('dist/public'));
+const url=ext||server.url;
+const browser=await chromium.launch({
+  executablePath:process.env.CHROMIUM,
+  args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],
+});
+
+try {
+  for(const [device,opts] of [
+    ['desktop',{viewport:{width:960,height:600},deviceScaleFactor:1}],
+    ['android',{...devices['Pixel 7']}],
+  ]){
+    const context=await browser.newContext({...opts,deviceScaleFactor:1});
+    const page=await context.newPage();
+    page.setDefaultTimeout(120000);
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.route('**/api/npc-chat',route=>route.abort('connectionrefused'));
+    page.on('pageerror',console.error);
+    const target=new URL(url);
+    target.searchParams.set('mode','flight');
+    await page.goto(target.href);
+    await page.waitForFunction(()=>window.__town?.airport&&document.querySelector('#loading')?.hidden,
+      null,{timeout:210000});
+
+    const hud=page.locator('#narromine-flight-hud');
+    const click=name=>hud.getByRole('button',{name}).click();
+    const flight=()=>page.evaluate(()=>window.__town.flight());
+    console.log(device,'loaded');
+    const initial=await flight();
+    assert.equal(initial.aircraft,'trainer');
+    assert.equal(initial.view,1);
+    assert(initial.state.engine&&initial.state.onGround&&initial.state.airspeed===0);
+    assert.match(await hud.innerText(),/High-wing/);
+    assert.equal(Math.round(initial.state.heading*180/Math.PI),121);
+    assert(await hud.isVisible());
+    if(device==='android')await page.setViewportSize({width:851,height:393});
+    await page.screenshot({path:path.join(out,device+'-ready.png')});
+    await click(/Switch aircraft/);
+    assert.equal((await flight()).aircraft,'sport');
+    await click(/Switch aircraft/);
+    await click(/View/);
+    assert.equal((await flight()).view,0);
+    const origin=await page.evaluate(()=>JSON.parse(localStorage.getItem('repository-town.save.v2')).pos);
+    const cdp=device==='android'?await context.newCDPSession(page):null;
+    async function touchHold(names){
+      if(!cdp)return;
+      const points=[];
+      for(const [id,name] of names.entries()){
+        const box=await page.getByRole('button',{name,exact:true}).boundingBox();
+        assert.ok(box,'Touch control is laid out: '+name);
+        points.push({id,x:box.x+box.width/2,y:box.y+box.height/2});
+      }
+      await cdp.send('Input.dispatchTouchEvent',{type:points.length?'touchStart':'touchEnd',touchPoints:points});
+      const expected={throttle:0,pitch:0,roll:0};
+      for(const name of names){
+        if(name==='Throttle +')expected.throttle=1;
+        if(name==='Throttle −')expected.throttle=-1;
+        if(name==='↑ Nose')expected.pitch=1;
+        if(name==='↓ Nose')expected.pitch=-1;
+      }
+      await page.waitForFunction(expected=>{
+        const actual=window.__town.flight().controls;
+        return Object.keys(expected).every(k=>actual[k]===expected[k]);
+      },expected,{timeout:60000});
+    }
+    let before=await page.evaluate(()=>window.__town.flight().state);
+    assert.equal(before.onGround,true,device+': on runway');
+    await page.evaluate(()=>document.activeElement?.blur?.());
+    if(cdp)await touchHold(['Throttle +','↑ Nose']);
+    else { await page.keyboard.down('w'); await page.keyboard.down('ArrowUp'); }
+    const airborne=await page.evaluate(()=>window.__town.stepFlight(28));
+    if(cdp)await touchHold([]);
+    else { await page.keyboard.up('ArrowUp'); await page.keyboard.up('w'); }
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('repository-town.save.v2')).pos),origin);
+    assert(airborne.state.altitude>20,device+': actual browser actor takes off');
+    assert(airborne.state.airspeed>=28,device+': airspeed reaches rotation velocity');
+    assert(airborne.state.x>before.x+100,device+': aircraft actually travels down the runway');
+    await page.waitForTimeout(450);
+    await page.screenshot({path:path.join(out,device+'-03-airborne-over-narromine.png')});
+
+    // This tests ground contact, not a surveyed runway approach or landing skill.
+    if(cdp)await touchHold(['Throttle −','↓ Nose']);
+    else { await page.keyboard.down('s'); await page.keyboard.down('ArrowDown'); }
+    let landed;
+    for(let i=0;i<4;i++){
+      landed=await page.evaluate(()=>window.__town.stepFlight(120));
+      if(landed.state.onGround&&landed.state.airspeed<0.1)break;
+    }
+    if(cdp)await touchHold([]);
+    else { await page.keyboard.up('s'); await page.keyboard.up('ArrowDown'); }
+    assert.equal(landed.state.onGround,true,device+': landed');
+    assert.equal(landed.state.altitude,0,device+': grounded');
+    assert.ok(landed.state.airspeed<0.1,device+': stopped');
+    await page.screenshot({path:path.join(out,device+'-06-landed-stopped.png')});
+
+    await click(/Return to Town/);
+    assert(!new URL(page.url()).searchParams.has('mode'));
+    assert.deepEqual(await page.evaluate(()=>window.__town.state().pos),origin);
+    await page.locator('#fly-now').click();
+    assert.equal((await flight()).view,1);
+    await click(/Return to Town/);
+    assert.deepEqual(errors,[]);
+    console.log(device,initial.state,airborne.state.altitude,landed.state.airspeed,origin);
+    await context.close();
+  }
+}finally{await browser.close();await server?.close();}
