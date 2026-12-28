@@ -337,6 +337,7 @@ body:not(.quick-flight) #narromine-flight-hud.flight-touch #flight-instruments {
   display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr));
   gap:4px !important; margin:0 !important; pointer-events:none;
 }
+#narromine-flight-hud.flight-touch .flight-legacy[hidden] { display:none !important; }
 #narromine-flight-hud.flight-touch .flight-legacy button {
   pointer-events:auto; min-height:44px !important; padding:5px !important;
   font-size:11px; background:#152e41dc !important;
