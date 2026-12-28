@@ -138,3 +138,7 @@ As observed in current repository source: two fictional boardable trainer/sport 
 7. Narromine operational chart provenance entrypoint: https://www.airservicesaustralia.com/aip/current/dap/dap_03SEP2026.htm
 
 These are source-documented *feature inspirations*, not a claim that their commercial or open-source implementation can legally or technically be copied.
+
+## 28 December mobile UX implementation checkpoint
+
+See [the screenshot-based UX audit](MOBILE_FLIGHT_UX_ROADMAP.md). NR-FSIM-004/005 and partial 002/008 implemented on `feat/mobile-flight-ux`; regression and production acceptance pending. All original task IDs retained; do not count partial features as complete.

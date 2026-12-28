@@ -44,3 +44,7 @@ Begin in the trainer, press R to line up, hold W to accelerate and apply gentle 
 - Real Chromium and emulated phone: board, taxi, runway takeoff, flight toward fictional Repository Town, land, exit; verify camera range and zero console/page errors.
 - Review GitHub CI, reconcile latest main without force-push, merge safely, publish and verify actual sourceCommit.
 - Further fidelity work: site-survey or licensed imagery runway threshold georeferencing, apron taxiway joins, interior pilot club/lounge details, real terrain elevation at flight altitude, airport winds/traffic/ATC, aircraft-specific aerodynamic characteristics. Do not claim these unimplemented.
+
+## Mobile flight UX follow-up
+
+See [Mobile flight UX roadmap](MOBILE_FLIGHT_UX_ROADMAP.md) for numbered competitor-derived improvements, implementation scope and acceptance evidence. The original flight dynamics and parking/save contracts remain unchanged.

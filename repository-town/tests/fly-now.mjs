@@ -35,23 +35,57 @@ try {
       null,{timeout:210000});
 
     const hud=page.locator('#narromine-flight-hud');
-    const click=name=>hud.getByRole('button',{name}).click();
+    const click=async name=>{
+      const target=hud.getByRole('button',{name});
+      if(!(await target.isVisible())&&device==='android')await hud.getByRole('button',{name:'Flight menu'}).click();
+      await target.click();
+    };
     const flight=()=>page.evaluate(()=>window.__town.flight());
     console.log(device,'loaded');
     const initial=await flight();
     assert.equal(initial.aircraft,'trainer');
     assert.equal(initial.view,1);
+    assert.equal(initial.aircraftExteriorVisible,false,'No exterior mesh can obscure cockpit');
+    assert.equal(initial.flightSkyVisible,true);
+    assert(await hud.locator('.flight-horizon').isVisible());
     assert(initial.state.engine&&initial.state.onGround&&initial.state.airspeed===0);
     assert.match(await hud.innerText(),/High-wing/);
     assert.equal(Math.round(initial.state.heading*180/Math.PI),121);
     assert(await hud.isVisible());
-    if(device==='android')await page.setViewportSize({width:851,height:393});
+    if(device==='android'){
+      // Portrait first, then landscape; the view is not covered by a modal.
+      for(const viewport of [{width:360,height:640},{width:851,height:393}]){
+        await page.setViewportSize(viewport);
+        const stick=page.locator('.flight-stick'),power=page.getByRole('slider',{name:'Throttle power'});
+        assert(await stick.isVisible());assert(await power.isVisible());
+        assert(!(await hud.getByRole('button',{name:'Throttle +'}).isVisible()),'Legacy buttons hidden in analogue mode');
+        for(const locator of [stick,power,page.locator('#flight-instruments')]){
+          const rect=await locator.boundingBox();
+          assert(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'Flight control fits viewport');
+        }
+        const cdp=await context.newCDPSession(page),box=await stick.boundingBox();
+        await power.fill('60');
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:9,x:box.x+box.width/2,y:box.y+box.height*0.15}]});
+        await page.waitForFunction(()=>window.__town.flight().controls.pitch>0.7);
+        const advanced=await page.evaluate(()=>window.__town.stepFlight(1));
+        assert(advanced.state.throttle>0.2,'Slider changes actual engine power while joystick is held');
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await page.waitForFunction(()=>window.__town.flight().controls.pitch===0&&window.__town.flight().controls.roll===0);
+        await cdp.detach();
+        await hud.getByRole('button',{name:/Line up 11/}).click();
+      }
+      assert(!(await hud.getByRole('button',{name:'Switch aircraft'}).isVisible()),'Secondary actions collapsed');
+      await click('Hold buttons');
+      assert(await hud.getByRole('button',{name:'Throttle +'}).isVisible());
+      assert(!(await page.locator('.flight-stick').isVisible()),'Analogue controls hidden in hold-button mode');
+    }
     await page.screenshot({path:path.join(out,device+'-ready.png')});
     await click(/Switch aircraft/);
     assert.equal((await flight()).aircraft,'sport');
     await click(/Switch aircraft/);
     await click(/View/);
     assert.equal((await flight()).view,0);
+    assert.equal((await flight()).aircraftExteriorVisible,true,'Chase camera restores exterior');
     const origin=await page.evaluate(()=>JSON.parse(localStorage.getItem('repository-town.save.v2')).pos);
     const cdp=device==='android'?await context.newCDPSession(page):null;
     async function touchHold(names){
@@ -89,6 +123,17 @@ try {
     assert(airborne.state.x>before.x+100,device+': aircraft actually travels down the runway');
     await page.waitForTimeout(450);
     await page.screenshot({path:path.join(out,device+'-03-airborne-over-narromine.png')});
+    await click(/View/);
+    assert.equal((await flight()).aircraftExteriorVisible,false,'Exterior remains hidden when airborne');
+    await page.screenshot({path:path.join(out,device+'-04-clear-cockpit.png')});
+    await click(/View/);
+    assert.equal((await flight()).aircraftExteriorVisible,true);
+    await click('Landing assist');
+    assert.equal((await flight()).landingAssist,true);
+    const descending=await page.evaluate(()=>window.__town.stepFlight(6));
+    assert(descending.state.verticalSpeed<0,'Descent assist commands actual flight dynamics');
+    await click('Cancel landing assist');
+    assert.equal((await flight()).landingAssist,false);
 
     // This tests ground contact, not a surveyed runway approach or landing skill.
     if(cdp)await touchHold(['Throttle −','↓ Nose']);
@@ -107,6 +152,7 @@ try {
 
     await click(/Return to Town/);
     assert(!new URL(page.url()).searchParams.has('mode'));
+    assert.equal((await flight()).flightSkyVisible,false);
     assert.deepEqual(await page.evaluate(()=>window.__town.state().pos),origin);
     await page.locator('#fly-now').click();
     assert.equal((await flight()).view,1);

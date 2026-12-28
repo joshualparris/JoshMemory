@@ -56,6 +56,8 @@ try {
     assert.equal(await page.locator('#narromine-flight-hud').isVisible(),true);
     assert.match(await page.locator('#flight-instruments').textContent(),/High-wing flight trainer/);
     if(device==='android'){
+      await page.locator('#narromine-flight-hud').getByRole('button',{name:'Flight menu'}).click();
+      await page.locator('#narromine-flight-hud').getByRole('button',{name:'Hold buttons'}).click();
       assert.equal(await page.getByRole('button',{name:'Throttle +'}).isVisible(),true);
       assert.equal(await page.getByRole('button',{name:'↑ Nose'}).isVisible(),true);
     }
@@ -134,6 +136,7 @@ try {
     if(cdp)await page.getByRole('button',{name:/View/}).click();
     else await page.keyboard.press('v');
     await page.waitForFunction(()=>window.__town.flight().view===1,null,{timeout:10000});
+    assert.equal(await page.evaluate(()=>window.__town.flight().aircraftExteriorVisible),false,'Cockpit has clear forward view');
     await page.screenshot({path:path.join(out,device+'-05-cockpit-in-flight.png')});
     // Descend through the same game dynamics, then stop and leave the plane.
     // This tests ground contact, not a surveyed runway approach or landing skill.
