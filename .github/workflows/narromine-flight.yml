@@ -10,6 +10,8 @@ on:
       - 'repository-town/src/world/narromine.js'
       - 'repository-town/src/main.js'
       - 'repository-town/tests/narromine-flight*'
+      - 'repository-town/tests/fly-now.mjs'
+      - 'repository-town/src/styles.css'
       - '.github/workflows/narromine-flight.yml'
   workflow_dispatch:
 
@@ -46,6 +48,8 @@ jobs:
         env:
           PW_CHANNEL: ''
         run: node tests/narromine-flight-browser.mjs
+      - name: Fly Now mobile analogue controls and protected return
+        run: node tests/fly-now.mjs
       - name: Capture screenshot evidence
         if: always()
         uses: actions/upload-artifact@v4
