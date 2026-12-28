@@ -51,6 +51,7 @@ try {
         await page.setViewportSize(viewport);
         const stick=page.locator('.flight-stick'),power=page.getByRole('slider',{name:'Throttle power'});
         assert(await stick.isVisible());assert(await power.isVisible());
+        assert(!(await hud.getByRole('button',{name:'Throttle +'}).isVisible()),'Legacy buttons hidden in analogue mode');
         for(const locator of [stick,power,page.locator('#flight-instruments')]){
           const rect=await locator.boundingBox();
           assert(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'Flight control fits viewport');
@@ -67,6 +68,8 @@ try {
         await hud.getByRole('button',{name:/Line up 11/}).click();
       }
       await hud.getByRole('button',{name:'Hold buttons'}).click();
+      assert(await hud.getByRole('button',{name:'Throttle +'}).isVisible());
+      assert(!(await page.locator('.flight-stick').isVisible()),'Analogue controls hidden in hold-button mode');
     }
     await page.screenshot({path:path.join(out,device+'-ready.png')});
     await click(/Switch aircraft/);
