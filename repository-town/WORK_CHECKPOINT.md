@@ -1,3 +1,4 @@
+- Codex Fly Now release prerequisite on feat/town-fly-now: scope package.json and tests/browser-three.mjs for protected geometry suites. Node three changed in PR #540. Serving the actual index.html vendor renderer in tests matches all 48 existing signatures without fixture edits.
 - Codex cloud CLAIMED Fly Now on feat/town-fly-now from 5ddf0f7. Reuse YNRM for immediate player access, avoid extra steps for phone players and preserve local saves and privacy. Scope src/index.html, src/main.js, flight HUD in src/world/player-flight.js, styles and browser tests. Stop after desktop/mobile flight and return, release gates and both hosts verified. No physics changes.
 # Generic-only business realism — implementation checkpoint 2026-11-07
 

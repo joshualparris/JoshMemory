@@ -1886,7 +1886,8 @@ async function start() {
   } else { spawn(); status('Welcome! Walk up to the Town Guide or any front door to begin.'); }
   syncDiscoveryCount();
   let saveTimer = 0;
-  const save = () => writeSave({ pos: { x: player.pos.x, z: player.pos.z }, yaw: player.yaw, inside: inside&&!inside.place?inside.house.coordinate:null, insideShop:inside?.place?.id||null, visited: [...visited] });
+  let quickFlight=false;
+  const save = () => !quickFlight && writeSave({ pos: { x: player.pos.x, z: player.pos.z }, yaw: player.yaw, inside: inside&&!inside.place?inside.house.coordinate:null, insideShop:inside?.place?.id||null, visited: [...visited] });
   // Optional server presence, never a source of truth for local NPCs or saves.
   const multiplayer=createMultiplayer({
     THREE,townGroup:town.group,
@@ -2005,7 +2006,7 @@ async function start() {
       requestAnimationFrame(frame);
       return;
     }
-    if (input.consume('map')) setOverview(!overview);
+    if (input.consume('map')&&!flight.flying) setOverview(!overview);
     if (input.consume('back')) { if (multiplayer.isOpen()) multiplayer.close(); else if (companion.isOpen()) companion.close(); else if (expedition.isOpen()) expedition.dismiss(); else if (npcChat.isOpen()) npcChat.close(); else if (yarns.isOpen()) yarns.close(); else if (!$('npc-roster').hidden) $('npc-roster').hidden = true; else if (panelOpen) closePanel(); else if (!$('settings').hidden) closeSettings(); else if (!$('help').hidden) $('help').hidden = true; else setOverview(false); }
     if(expedition.isOpen()){input.keys.clear();input.takeLook();input.pressed.delete('use');}
     if (overview) {
@@ -2020,6 +2021,7 @@ async function start() {
       else if(driving.driving&&input.consume('view'))status(driving.cycleView());
       else input.consume('view');
       if(driving.driving&&input.consume('lane')){status(driving.toggleLaneAssist());showLane();} else input.consume('lane');
+      $('fly-now').hidden=flight.flying||driving.driving||yard.driving||trains.driving;
       laneBtn.hidden=!driving.driving;
       // Jump, run and crouch do nothing in a vehicle: show ✋ and 🎥 only, clear of the minimap.
       $('t-view').hidden=!(driving.driving||flight.flying);
@@ -2652,6 +2654,47 @@ async function start() {
       time: s.time, prompt: $('prompt').hidden ? null : $('prompt').textContent,
       panel: s.panel, needs: s.needs, traffic: narromineTraffic.count });
   };
+  function flyNow(){
+    if(flight.flying||driving.driving||yard.driving||trains.driving)return;
+    const origin={pos:player.pos.clone(),yaw:player.yaw,pitch:player.pitch,
+      inside,mode,world,overview,background:scene.background.clone()};
+    save();
+    quickFlight=true;
+    input.releaseMouse();
+    closePanel();
+    expedition.dismiss();
+    if(inside){
+      inside.group.visible=false;
+      inside=null;
+      mode='town';
+      world=townWorld;
+      town.group.visible=true;
+      scene.background.set(SKY);
+    }
+    setOverview(false);
+    document.body.classList.add('quick-flight');
+    flight.flyNow(()=>{
+      document.body.classList.remove('quick-flight');
+      ({inside,mode,world}=origin);
+      if(inside){
+        inside.group.visible=true;
+        town.group.visible=false;
+        scene.background.copy(origin.background);
+      }
+      player.pos.copy(origin.pos);
+      player.yaw=origin.yaw;
+      player.pitch=origin.pitch;
+      setOverview(origin.overview);
+      quickFlight=false;
+      const url=new URL(location.href);
+      if(url.searchParams.get('mode')==='flight'){
+        url.searchParams.delete('mode');
+        history.replaceState(history.state,'',url);
+      }
+    });
+  }
+  $('fly-now').onclick=flyNow;
+  if(new URLSearchParams(location.search).get('mode')==='flight')flyNow();
   started = true;
   if (loading) await loading.finish();
   else $('loading').hidden = true;

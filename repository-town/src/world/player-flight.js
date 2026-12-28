@@ -93,7 +93,43 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
   }
   button('🎥 View',()=>cycleView());
   const lineupButton=button('↗ Line up 11',()=>lineUp());
-  button('🚶 Exit',()=>exit());
+  const exitButton=button('🚶 Exit',()=>exit());
+  const switchButton=button('Switch aircraft',()=>{
+    if(!models.get(active).s.onGround)return 'Land before switching aircraft.';
+    const next=active==='trainer'?'sport':'trainer';
+    restoreAircraft();
+    launch(next);
+    return '';
+  });
+  const returnButton=button('Return to Town',()=>exit());
+  switchButton.hidden=returnButton.hidden=true;
+  let shortcut=null;
+  function launch(id){
+    board(id);
+    const rig=models.get(id);
+    shortcut.parked=rig.s;
+    rig.s=initialFlight(id);
+    lineUp();
+    view=1;
+    notice=touch?'Throttle + then ↑ Nose at rotation speed':'W throttle · ↑ lift off · V view';
+    update(0);
+  }
+  function restoreAircraft(){
+    const rig=models.get(active),s=shortcut.parked;
+    rig.s=s;
+    rig.root.position.set(s.x,s.altitude+1.57,s.z);
+    rig.root.rotation.y=-s.heading;
+    rig.body.rotation.set(s.pitch,0,-s.bank,'YXZ');
+    active=null;
+    control.throttle=control.pitch=control.roll=0;
+  }
+  function flyNow(onReturn){
+    if(active)return;
+    shortcut={onReturn};
+    switchButton.hidden=returnButton.hidden=false;
+    exitButton.hidden=true;
+    launch('trainer');
+  }
   panel.append(buttonRow);
   const mobileControls=document.createElement('div');
   mobileControls.style.cssText='display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:7px';
@@ -132,6 +168,16 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
   }
   function exit(){
     if(!active)return 'Not piloting an aircraft.';
+    if(shortcut){
+      restoreAircraft();
+      panel.hidden=switchButton.hidden=returnButton.hidden=true;
+      exitButton.hidden=false;
+      input.reset();
+      shortcut.onReturn();
+      shortcut=null;
+      notice='';
+      return '';
+    }
     const s=models.get(active).s;
     if(!s.onGround||s.airspeed>2.0)return 'Land and stop the aircraft before leaving the cockpit.';
     const x=s.x+Math.cos(s.heading)*4.3,z=s.z+Math.sin(s.heading)*4.3;
@@ -187,6 +233,7 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     poseCamera(s);
     // A moving taxi aircraft can still be relocated to the runway by an
     // explicit user press. Disable only in flight, never trap phone players.
+    switchButton.disabled=!s.onGround;
     lineupButton.disabled=!s.onGround;
     instruments.textContent=FLIGHT_TYPES[s.id].name+' · YNRM\n'+
       'Speed '+Math.round(s.airspeed*3.6)+' km/h · AGL '+Math.round(s.altitude*3.28084)+' ft\n'+
@@ -203,6 +250,6 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     return {flying:!!active,aircraft:active,view,controls:{...control},runways:AERODROME.runways.map(r=>({id:r.id,length:r.length,width:r.width})),
       state:s?{...s}:null,parking:parking.map(p=>({id:p.id,name:p.name,x:models.get(p.id).s.x,z:models.get(p.id).s.z}))};
   }
-  return {near:nearest,board,exit,lineUp,cycleView,update,state,
+  return {flyNow,near:nearest,board,exit,lineUp,cycleView,update,state,
     get flying(){return !!active;},get message(){return notice;},clearMessage(){notice='';}};
 }
