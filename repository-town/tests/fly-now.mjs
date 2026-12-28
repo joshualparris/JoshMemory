@@ -45,7 +45,29 @@ try {
     assert.match(await hud.innerText(),/High-wing/);
     assert.equal(Math.round(initial.state.heading*180/Math.PI),121);
     assert(await hud.isVisible());
-    if(device==='android')await page.setViewportSize({width:851,height:393});
+    if(device==='android'){
+      // Portrait first, then landscape; the view is not covered by a modal.
+      for(const viewport of [{width:360,height:640},{width:851,height:393}]){
+        await page.setViewportSize(viewport);
+        const stick=page.locator('.flight-stick'),power=page.getByRole('slider',{name:'Throttle power'});
+        assert(await stick.isVisible());assert(await power.isVisible());
+        for(const locator of [stick,power,page.locator('#flight-instruments')]){
+          const rect=await locator.boundingBox();
+          assert(rect&&rect.x>=0&&rect.y>=0&&rect.x+rect.width<=viewport.width+1&&rect.y+rect.height<=viewport.height+1,'Flight control fits viewport');
+        }
+        const cdp=await context.newCDPSession(page),box=await stick.boundingBox();
+        await power.fill('60');
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:9,x:box.x+box.width/2,y:box.y+box.height*0.15}]});
+        await page.waitForFunction(()=>window.__town.flight().controls.pitch>0.7);
+        const advanced=await page.evaluate(()=>window.__town.stepFlight(1));
+        assert(advanced.state.throttle>0.2,'Slider changes actual engine power while joystick is held');
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+        await page.waitForFunction(()=>window.__town.flight().controls.pitch===0&&window.__town.flight().controls.roll===0);
+        await cdp.detach();
+        await hud.getByRole('button',{name:/Line up 11/}).click();
+      }
+      await hud.getByRole('button',{name:'Hold buttons'}).click();
+    }
     await page.screenshot({path:path.join(out,device+'-ready.png')});
     await click(/Switch aircraft/);
     assert.equal((await flight()).aircraft,'sport');
