@@ -11,9 +11,50 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
   const control={roll:0,pitch:0,throttle:0};
   let throttleTarget=null,stickPointer=null;
   let throttleSlider=null,stick=null,knob=null;
+  let landingAssist=false,assistButton=null;
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function setLandingAssist(enabled){
+    landingAssist=enabled;
+    if(assistButton){
+      assistButton.textContent=enabled?'Cancel landing assist':'Landing assist';
+      assistButton.setAttribute('aria-pressed',String(enabled));
+    }
+  }
+  const scene=camera.parent||parent;
+  // Camera-independent sky gradient: never modifies the town's astronomical
+  // clock, fog, sun, moon or weather. Draw behind all world geometry.
+  const skyMaterial=new THREE.ShaderMaterial({
+    uniforms:{baseColour:{value:new THREE.Color(0x9ecbe4)}},
+    vertexShader:`varying vec3 vDirection;
+      void main(){vDirection=position;
+        vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.0);
+        gl_Position=clip.xyww;}`,
+    fragmentShader:`uniform vec3 baseColour; varying vec3 vDirection;
+      void main(){
+        vec3 d=normalize(vDirection);
+        float daylight=smoothstep(0.035,0.55,dot(baseColour,vec3(0.2126,0.7152,0.0722)));
+        float h=smoothstep(0.0,0.85,max(d.y,0.0));
+        vec3 horizon=mix(baseColour,vec3(0.65,0.78,0.88),0.17*daylight);
+        vec3 zenith=mix(baseColour*0.62,vec3(0.12,0.35,0.65),0.62*daylight);
+        gl_FragColor=vec4(mix(horizon,zenith,h),1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    side:THREE.BackSide,depthTest:false,depthWrite:false,fog:false
+  });
+  const flightSky=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),skyMaterial);
+  flightSky.name='Flight-only gradient sky';flightSky.frustumCulled=false;
+  flightSky.renderOrder=-1000;flightSky.visible=false;scene.add(flightSky);
+  const flightFill=new THREE.HemisphereLight(0xd8eaff,0x9c926e,0);
+  flightFill.name='Flight-only soft visibility fill';flightFill.visible=false;scene.add(flightFill);
+  const cameraEye=new THREE.Vector3(),cameraAttitude=new THREE.Quaternion();
+  function flightVisuals(on){
+    flightSky.visible=flightFill.visible=on;
+    if(!on)flightFill.intensity=0;
+  }
   function resetTouch(){
     control.throttle=control.pitch=control.roll=0;
-    throttleTarget=null;stickPointer=null;
+    throttleTarget=null;stickPointer=null;setLandingAssist(false);
     if(knob)knob.style.transform='translate(-50%,-50%)';
   }
   const mats={
@@ -90,14 +131,35 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
   panel.style.cssText='position:fixed;right:8px;top:96px;z-index:48;max-width:min(330px,60vw);background:rgba(12,30,43,.90);color:#fff;border:1px solid #92acba;border-radius:12px;padding:9px;font:12px/1.45 system-ui;box-shadow:0 3px 14px #0005;pointer-events:auto';
   const instruments=document.createElement('div');instruments.id='flight-instruments';instruments.setAttribute('role','status');instruments.setAttribute('aria-live','off');
   instruments.style.cssText='font-variant-numeric:tabular-nums;white-space:pre-line;margin-bottom:7px';
-  panel.append(instruments);
+  const title=document.createElement('div');title.className='flight-title';
+  const metrics=document.createElement('div');metrics.className='flight-metrics';
+  const values={};
+  for(const [key,label] of [['speed','Speed'],['alt','AGL'],['heading','Heading'],['power','Power'],['vs','V/S'],['phase','Status']]){
+    const item=document.createElement('div'),caption=document.createElement('span'),value=document.createElement('strong');
+    caption.textContent=label+' ';value.dataset.metric=key;item.append(caption,value);metrics.append(item);values[key]=value;
+  }
+  const advisory=document.createElement('div');advisory.className='flight-advisory';
+  const hint=document.createElement('div');hint.className='flight-hint';
+  instruments.append(title,metrics,advisory,hint);panel.append(instruments);
+  const attitude=document.createElement('div');attitude.className='flight-attitude';
+  attitude.setAttribute('aria-label','Simulated aircraft heading and attitude');
+  const tape=document.createElement('div');tape.className='flight-heading-tape';
+  const ticks=Array.from({length:5},()=>{const e=document.createElement('span');tape.append(e);return e;});
+  const horizon=document.createElement('div');horizon.className='flight-horizon';
+  const disc=document.createElement('div');disc.className='flight-horizon-disc';
+  const reticle=document.createElement('div');reticle.className='flight-horizon-reticle';reticle.textContent='— ● —';
+  horizon.append(disc,reticle);
+  const attitudeText=document.createElement('div');attitudeText.className='flight-attitude-text';
+  attitude.append(tape,horizon,attitudeText);panel.append(attitude);
   const buttonRow=document.createElement('div');buttonRow.className='flight-actions';
   buttonRow.style.cssText='display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end';
-  const buttons=[];
-  function button(label,fn){
+  const secondary=document.createElement('div');secondary.className='flight-menu-items';secondary.hidden=touch;
+  let menuButton=null;
+  function closeMenu(){if(touch){secondary.hidden=true;menuButton?.setAttribute('aria-expanded','false');}}
+  function button(label,fn,group=buttonRow){
     const b=document.createElement('button');b.type='button';b.textContent=label;
     b.style.cssText='color:#fff;border:1px solid #728a9c;background:#25455b;border-radius:7px;padding:7px;min-height:34px;cursor:pointer';
-    b.addEventListener('click',()=>{notice=fn();b.blur();});buttonRow.append(b);buttons.push(b);return b;
+    b.addEventListener('click',()=>{notice=fn();if(group===secondary)closeMenu();b.blur();});group.append(b);return b;
   }
   button('🎥 View',()=>cycleView());
   const lineupButton=button('↗ Line up 11',()=>lineUp());
@@ -108,8 +170,22 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     restoreAircraft();
     launch(next);
     return '';
-  });
+  },secondary);
   const returnButton=button('Return to Town',()=>exit());
+  assistButton=button('Landing assist',()=>{
+    if(!active||models.get(active).s.onGround)return 'Take off before using descent assistance.';
+    if(landingAssist){setLandingAssist(false);return 'Landing assist cancelled.';}
+    resetTouch();setLandingAssist(true);
+    return 'Game descent assist: controls power and pitch; steer toward a clear landing area. Manual input cancels.';
+  },secondary);
+  assistButton.setAttribute('aria-pressed','false');
+  if(touch){
+    menuButton=button('Flight menu',()=>{
+      secondary.hidden=!secondary.hidden;menuButton.setAttribute('aria-expanded',String(!secondary.hidden));return notice;
+    });
+    menuButton.setAttribute('aria-expanded','false');
+  }
+  buttonRow.append(secondary);
   switchButton.hidden=returnButton.hidden=true;
   let shortcut=null;
   function launch(id){
@@ -125,6 +201,8 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
   function restoreAircraft(){
     const rig=models.get(active),s=shortcut.parked;
     rig.s=s;
+    rig.root.visible=true;
+    flightVisuals(false);
     rig.root.position.set(s.x,s.altitude+1.57,s.z);
     rig.root.rotation.y=-s.heading;
     rig.body.rotation.set(s.pitch,0,-s.bank,'YXZ');
@@ -145,7 +223,7 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     const analog=document.createElement('div');analog.className='flight-analog';
     const power=document.createElement('label');power.className='flight-power';power.textContent='POWER';
     throttleSlider=document.createElement('input');throttleSlider.type='range';throttleSlider.min='0';throttleSlider.max='100';throttleSlider.step='1';throttleSlider.value='0';throttleSlider.setAttribute('aria-label','Throttle power');
-    throttleSlider.addEventListener('input',()=>{if(active){control.throttle=0;throttleTarget=Number(throttleSlider.value)/100;}});
+    throttleSlider.addEventListener('input',()=>{if(active){setLandingAssist(false);control.throttle=0;throttleTarget=Number(throttleSlider.value)/100;}});
     power.append(throttleSlider);
     stick=document.createElement('div');stick.className='flight-stick';stick.setAttribute('role','group');stick.setAttribute('aria-label','Flight joystick: drag up to raise nose, left or right to bank');
     knob=document.createElement('span');knob.className='flight-stick-knob';stick.append(knob);
@@ -157,15 +235,15 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
       control.roll=Math.abs(x)<0.08?0:x;control.pitch=Math.abs(y)<0.08?0:y;
       knob.style.transform='translate(calc(-50% + '+(x*radius)+'px),calc(-50% + '+(-y*radius)+'px))';
     }
-    stick.addEventListener('pointerdown',e=>{if(!active||stickPointer!==null)return;e.preventDefault();stickPointer=e.pointerId;stick.setPointerCapture?.(e.pointerId);moveStick(e);});
+    stick.addEventListener('pointerdown',e=>{if(!active||stickPointer!==null)return;e.preventDefault();setLandingAssist(false);stickPointer=e.pointerId;stick.setPointerCapture?.(e.pointerId);moveStick(e);});
     stick.addEventListener('pointermove',moveStick);
     function releaseStick(e){if(e.pointerId!==stickPointer)return;stickPointer=null;control.roll=control.pitch=0;knob.style.transform='translate(-50%,-50%)';}
     for(const event of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(event,releaseStick);
     analog.append(power,stick);panel.append(analog);
-    const mode=button('Hold buttons',()=>{resetTouch();const legacy=mobileControls.hidden;mobileControls.hidden=!legacy;analog.hidden=legacy;mode.textContent=legacy?'Joystick':'Hold buttons';mode.setAttribute('aria-pressed',String(legacy));return '';});
+    const mode=button('Hold buttons',()=>{resetTouch();const legacy=mobileControls.hidden;mobileControls.hidden=!legacy;analog.hidden=legacy;mode.textContent=legacy?'Joystick':'Hold buttons';mode.setAttribute('aria-pressed',String(legacy));return '';},secondary);
     mode.setAttribute('aria-pressed','false');
     if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
-      button('Fullscreen',()=>{const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();promise?.catch(()=>{notice='Fullscreen unavailable in this browser.';});return '';});
+      button('Fullscreen',()=>{const promise=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();promise?.catch(()=>{notice='Fullscreen unavailable in this browser.';});return '';},secondary);
     }
     mobileControls.hidden=true;
     window.addEventListener('blur',resetTouch);
@@ -176,7 +254,7 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
       ['↑ Nose','pitch',1],['↓ Nose','pitch',-1]]) {
       const b=document.createElement('button');b.type='button';b.textContent=label;
       b.style.cssText='background:#25455b;color:white;border:1px solid #718ca0;border-radius:6px;min-height:42px;padding:7px;touch-action:none;user-select:none';
-      const down=e=>{e.preventDefault();if(axis==='throttle')throttleTarget=null;control[axis]=value;b.setPointerCapture?.(e.pointerId);};
+      const down=e=>{e.preventDefault();setLandingAssist(false);if(axis==='throttle')throttleTarget=null;control[axis]=value;b.setPointerCapture?.(e.pointerId);};
       const up=e=>{e.preventDefault();if(control[axis]===value)control[axis]=0;};
       b.addEventListener('pointerdown',down);
       for(const name of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(name,up);
@@ -198,7 +276,7 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     if(active)return 'Already in an aircraft.';
     const rig=models.get(id);
     if(!rig)return 'Walk to a parked aircraft at Narromine Aerodrome.';
-    active=id;view=0;resetTouch();panel.hidden=false;
+    active=id;view=0;resetTouch();closeMenu();panel.hidden=false;flightVisuals(true);
     input.reset();
     return 'Engine running · '+FLIGHT_TYPES[id].name+'. W/S throttle; A/D steer/bank; ↑/↓ pitch; V cockpit/chase; R line up runway 11. E exits only when stopped.';
   }
@@ -206,7 +284,7 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     if(!active)return 'Not piloting an aircraft.';
     if(shortcut){
       restoreAircraft();
-      panel.hidden=switchButton.hidden=returnButton.hidden=true;
+      closeMenu();panel.hidden=switchButton.hidden=returnButton.hidden=true;
       exitButton.hidden=false;
       input.reset();
       shortcut.onReturn();
@@ -217,7 +295,8 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     const s=models.get(active).s;
     if(!s.onGround||s.airspeed>2.0)return 'Land and stop the aircraft before leaving the cockpit.';
     const x=s.x+Math.cos(s.heading)*4.3,z=s.z+Math.sin(s.heading)*4.3;
-    active=null;resetTouch();panel.hidden=true;input.reset();
+    models.get(active).root.visible=true;flightVisuals(false);
+    active=null;resetTouch();closeMenu();panel.hidden=true;input.reset();
     player.place(x,z,-s.heading);
     return 'Exited the aircraft. The aeroplane remains parked where you stopped.';
   }
@@ -233,12 +312,17 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     // accelerated off-runway can always recover without a long ground roll.
     return 'Assisted game line-up: runway 11 (speed reset). Hold Throttle +, then hold ↑ Nose above 100 km/h.';
   }
-  function cycleView(){view=(view+1)%2;return view===1?'Cockpit view.':'Chase camera.';}
+  function cycleView(){view=(view+1)%2;if(active)poseCamera(models.get(active).s);return view===1?'Clear cockpit view.':'Chase camera.';}
   function poseCamera(s){
-    const sn=Math.sin(s.heading),cs=Math.cos(s.heading),eye=s.altitude+2.7;
+    const sn=Math.sin(s.heading),cs=Math.cos(s.heading),rig=models.get(active);
+    // In first person the simplified external fuselage and glass are not an
+    // interior model. Hide ONLY the active aircraft; its physics and parking
+    // remain live. Chase view and exit restore the exterior immediately.
+    rig.root.visible=view!==1;
     if(view===1){
-      camera.position.set(s.x+sn*1.35,eye,s.z-cs*1.35);
-      camera.rotation.set(s.pitch,-s.heading,-s.bank*0.32,'YXZ');
+      rig.body.updateWorldMatrix(true,false);
+      camera.position.copy(rig.body.localToWorld(cameraEye.set(0,1.12,-1.35)));
+      camera.quaternion.copy(rig.body.getWorldQuaternion(cameraAttitude));
     }else{
       camera.position.set(s.x-sn*19,s.altitude+11.5,s.z+cs*19);
       camera.lookAt(s.x+sn*52,s.altitude+3.2+s.pitch*25,s.z-cs*52);
@@ -259,6 +343,16 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     if(keys.has('r')&&!lastR){notice=lineUp();}
     lastR=keys.has('r');
     const wasGround=s.onGround;
+    if(landingAssist&&(Math.abs(axes.roll)>0.08||Math.abs(axes.pitch)>0.08||Math.abs(axes.throttle)>0.08)){
+      setLandingAssist(false);notice='Landing assist cancelled by manual control.';
+    }
+    if(landingAssist){
+      const cfg=FLIGHT_TYPES[s.id];
+      const target=s.onGround?0:Math.min(0.85,cfg.stallSpeed*1.42/cfg.maxSpeed);
+      axes.throttle=clamp((target-s.throttle)/Math.max(0.000001,Math.min(dt,0.15)*0.48),-1,1);
+      axes.pitch=s.onGround?0:s.altitude<5?0.06:-0.34;
+      if(s.onGround&&s.airspeed<0.1){setLandingAssist(false);notice='Descent assist complete · aircraft stopped.';}
+    }
     advanceFlight(s,axes,dt,isRunway);
     if(throttleTarget!==null&&Math.abs(throttleTarget-s.throttle)<0.0001)throttleTarget=null;
     if(throttleSlider&&throttleTarget===null)throttleSlider.value=String(Math.round(s.throttle*100));
@@ -271,24 +365,42 @@ export function createPlayerFlight({parent,player,camera,input,touch=false}) {
     player.pos.set(s.x,0,s.z);player.yaw=-s.heading;player.pitch=0;
     input.takeLook();input.takeTaps();
     poseCamera(s);
+    if(scene.background?.isColor)skyMaterial.uniforms.baseColour.value.copy(scene.background);
+    const bg=skyMaterial.uniforms.baseColour.value;
+    flightFill.intensity=0.28*clamp((bg.r+bg.g+bg.b)/1.5,0,1);
     // A moving taxi aircraft can still be relocated to the runway by an
     // explicit user press. Disable only in flight, never trap phone players.
     switchButton.disabled=!s.onGround;
     lineupButton.disabled=!s.onGround;
-    const instrumentText=FLIGHT_TYPES[s.id].name+' · YNRM\n'+
-      'Speed '+Math.round(s.airspeed*1.943844)+' kt · '+Math.round(s.airspeed*3.6)+' km/h · AGL '+Math.round(s.altitude*3.28084)+' ft\n'+
-      'Heading '+String(Math.round(s.heading*180/Math.PI)%360).padStart(3,'0')+'° · Power '+Math.round(s.throttle*100)+'%\n'+
-      (s.onGround?'GROUND / TAXI':'AIRBORNE')+
-      (s.onGround&&!isRunway(s.x,s.z)?'\nOFF RUNWAY · Tap ↗ Line up 11 to reset before take-off.':'')+
-      (s.onGround&&isRunway(s.x,s.z)&&s.airspeed>=FLIGHT_TYPES[s.id].takeoffSpeed?'\nHold ↑ Nose to lift off.':'')+
-      (notice?'\n'+notice:'');
-    if(instruments.textContent!==instrumentText)instruments.textContent=instrumentText;
+    const cfg=FLIGHT_TYPES[s.id],heading=((Math.round(s.heading*180/Math.PI)%360)+360)%360;
+    assistButton.disabled=s.onGround&&!landingAssist;
+    function display(node,text){if(node.textContent!==text)node.textContent=text;}
+    display(title,cfg.name+' · YNRM');
+    display(values.speed,Math.round(s.airspeed*1.943844)+' kt');
+    display(values.alt,Math.round(s.altitude*3.28084)+' ft');
+    display(values.heading,String(heading).padStart(3,'0')+'°');
+    display(values.power,Math.round(s.throttle*100)+'%');
+    display(values.vs,(s.verticalSpeed>0?'+':'')+Math.round(s.verticalSpeed*196.85)+' fpm');
+    display(values.phase,s.onGround?'GROUND / TAXI':'AIRBORNE');
+    const warning=s.onGround&&!isRunway(s.x,s.z)?'OFF RUNWAY · Line up 11':
+      !s.onGround&&s.airspeed<cfg.stallSpeed*1.12?'STALL / LOW SPEED · lower nose, add power':
+      !s.onGround&&s.airspeed>=cfg.maxSpeed*0.98?'MAX GAME SPEED · reduce power':
+      s.onGround&&s.airspeed>=cfg.takeoffSpeed?'Rotation speed · raise nose':
+      landingAssist?'DESCENT ASSIST · not runway autopilot':'';
+    display(advisory,warning);advisory.hidden=!warning;
+    display(hint,notice);hint.hidden=!notice;
+    for(let i=0;i<ticks.length;i++){
+      const h=(Math.round(heading/10)*10+(i-2)*10+360)%360;
+      display(ticks[i],({0:'N',90:'E',180:'S',270:'W'})[h]||String(h).padStart(3,'0'));
+    }
+    disc.style.transform='rotate('+(-s.bank)+'rad) translateY('+clamp(s.pitch*55,-24,24)+'px)';
+    display(attitudeText,'P '+Math.round(s.pitch*180/Math.PI)+'° · B '+Math.round(s.bank*180/Math.PI)+'°');
     return true;
   }
   let lastR=false;
   function state(){
     const s=active?models.get(active).s:null;
-    return {flying:!!active,aircraft:active,view,controls:{...control},runways:AERODROME.runways.map(r=>({id:r.id,length:r.length,width:r.width})),
+    return {flying:!!active,aircraft:active,view,landingAssist,aircraftExteriorVisible:active?models.get(active).root.visible:null,flightSkyVisible:flightSky.visible,controls:{...control},runways:AERODROME.runways.map(r=>({id:r.id,length:r.length,width:r.width})),
       state:s?{...s}:null,parking:parking.map(p=>({id:p.id,name:p.name,x:models.get(p.id).s.x,z:models.get(p.id).s.z}))};
   }
   return {flyNow,near:nearest,board,exit,lineUp,cycleView,update,state,

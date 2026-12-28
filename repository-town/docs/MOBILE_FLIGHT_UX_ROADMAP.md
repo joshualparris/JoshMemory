@@ -18,3 +18,11 @@ This is the dated UX audit supplement to [the original 68-task roadmap](NARROMIN
 10. NR-FSIM-037–040, 047–053 and remaining canonical IDs: environment, lessons, missions and longer-term simulation — pending.
 ## Release guardrails
 No changes to parking, ground entrances, town save/return, geometry fixtures, aircraft physics unless explicitly scoped. Retain existing hold-button input and keyboard. Test actual pointer capture/cancel, simultaneous power and stick, 360x640 portrait and 851x393 landscape, desktop, takeoff/landing/return, privacy and release checks. Verify both live hosts and record exact release revision; physical phone check separately. No feature marked verified before test evidence. Phase 1 targets NR-FSIM-004/005 and portions of 002/008. No completed task is claimed before evidence.
+
+## Follow-up from physical Android preview (bfda86c)
+User screenshots verified actual trainer takeoff, climb to 165 ft, joystick displacement, portrait/landscape and fullscreen. The second shot shows the exterior fuselage/canopy/prop blocking first-person vision at pitch/bank. Phase 2 uses the existing branch and IDs:
+1. NR-FSIM-044: clear cockpit by hiding only the active exterior in first person, body-relative eye, restore exterior in chase/exit.
+2. NR-FSIM-008/005: compact metric cards, live heading tape, artificial horizon, collapsible mobile flight menu.
+3. NR-FSIM-039/041/045/046: flight-only gradient sky and modest lighting fill preserving town time; small deterministic mipmapped underlay texture (illustrative, no claimed real parcel or satellite imagery).
+4. NR-FSIM-006/009/035: optional game descent assist with manual override, stall/low-speed and max-game-speed cues; no real runway autopilot, terrain collision, or surveyed approach. Full runway landing guidance remains open.
+5. NR-FSIM-012: regression coverage of clear cockpit airborne, visible chase exterior, menu, descent, and sky restoration on return. New build/hosted verification pending.
