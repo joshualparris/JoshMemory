@@ -56,6 +56,7 @@ try {
     assert.equal(await page.locator('#narromine-flight-hud').isVisible(),true);
     assert.match(await page.locator('#flight-instruments').textContent(),/High-wing flight trainer/);
     if(device==='android'){
+      await page.locator('#narromine-flight-hud').getByRole('button',{name:'Hold buttons'}).click();
       assert.equal(await page.getByRole('button',{name:'Throttle +'}).isVisible(),true);
       assert.equal(await page.getByRole('button',{name:'↑ Nose'}).isVisible(),true);
     }
