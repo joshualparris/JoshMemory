@@ -4,26 +4,17 @@ Extends NR-AIR-FLIGHT-001 and Fly Now PR #673; not a replacement flight engine. 
 - Infinite Flight: https://www.infiniteflight.com/guide/getting-started-guide/pilot-user-interface/flight-controls — tilt or touch joysticks, drag throttle, trim. https://www.infiniteflight.com/guide/getting-started-guide/pilot-user-interface/fly-screen — compact HUD, camera, pause, flight planning and autopilot.
 - RFS: https://wiki.realflightsimulator.org/wiki/index.php?title=Real_Flight_Simulator — virtual joystick, sensitivity, inverted axis, optional HUD, resume.
 - Aerofly FS: interactive cockpit and multiple perspectives; benchmark for later visual polish (not a claim of feature parity).
-## Numbered work (status tracked here)
-1. Compact unobstructed HUD in portrait/landscape, safe areas, readable instruments.
-2. Analogue two-axis touch stick, multitouch and release/cancel safety.
-3. Continuous throttle slider; preserve keyboard and legacy accessible buttons.
-4. Fullscreen optional, rotation-responsive layout, no forced orientation.
-5. Attitude/heading display driven by actual game state.
-6. Cockpit/chase camera access; later free camera.
-7. Knots/feet, heading and power display.
-8. Assisted takeoff/landing with explicit user control.
-9. Stall/overspeed cues based on game model, not real aircraft limits.
-10. Pause/recovery and restart.
-11. Flaps, trim and brakes (requires flight-model design).
-12. Map/runway guidance.
-13. Cockpit/aircraft visual refinement.
-14. Audio.
-15. Altitude/heading hold.
-16. Weather/wind.
-17. Tutorial/challenges.
-18. Logbook/replay.
-19. More aircraft.
-20. Adaptive graphics/FPS measurement.
+## Implementation sequence — existing canonical task IDs
+This is the dated UX audit supplement to [the original 68-task roadmap](NARROMINE_FLIGHT_SIM_RESEARCH_ROADMAP_2026-11-05.md), not a second task registry. Preserve those task IDs.
+1. NR-FSIM-005: compact safe-area layout and optional fullscreen — implementation committed; browser verification pending.
+2. NR-FSIM-004: two-axis touch stick and hold-button fallback — implementation committed; browser verification pending.
+3. NR-FSIM-002: continuous throttle target — partial implementation; separate brakes remain open.
+4. NR-FSIM-008: knots/feet, heading and power — partial implementation; attitude horizon, VSI and differentiated speeds remain open.
+5. NR-FSIM-044: existing cockpit/chase access retained; free camera and further model visibility pending.
+6. NR-FSIM-006/007/009/010/012: guided takeoff/landing, warnings, pause, control settings and full acceptance — pending except existing runway reset and legacy browser coverage.
+7. NR-FSIM-017/018/020: trim, flaps and brakes — pending.
+8. NR-FSIM-032/034/035: flight map and approach guidance — pending.
+9. NR-FSIM-043/044/045/046: audio, aircraft/camera/terrain polish, FPS and battery budgets — pending.
+10. NR-FSIM-037–040, 047–053 and remaining canonical IDs: environment, lessons, missions and longer-term simulation — pending.
 ## Release guardrails
-No changes to parking, ground entrances, town save/return, geometry fixtures, aircraft physics unless explicitly scoped. Retain existing hold-button input and keyboard. Test actual pointer capture/cancel, simultaneous power and stick, 360x640 portrait and 851x393 landscape, desktop, takeoff/landing/return, privacy and release checks. Verify both live hosts and record exact release revision; physical phone check separately. No feature marked verified before test evidence. Phase 1 targets 1–4 and 7; remaining items pending.
+No changes to parking, ground entrances, town save/return, geometry fixtures, aircraft physics unless explicitly scoped. Retain existing hold-button input and keyboard. Test actual pointer capture/cancel, simultaneous power and stick, 360x640 portrait and 851x393 landscape, desktop, takeoff/landing/return, privacy and release checks. Verify both live hosts and record exact release revision; physical phone check separately. No feature marked verified before test evidence. Phase 1 targets NR-FSIM-004/005 and portions of 002/008. No completed task is claimed before evidence.
