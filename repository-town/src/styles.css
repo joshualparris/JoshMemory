@@ -255,8 +255,9 @@ body.playing #first-day, body.overview #first-day { display: none !important; }
 @media (max-width: 700px) { #perf-meter { top: max(80px, calc(env(safe-area-inset-top) + 70px)); bottom: auto; max-width: calc(100vw - 190px); font-size: 10px; padding: 4px 6px; } }
 
 #fly-now { background:#ffda77; color:#102337; font-weight:750; white-space:nowrap; }
-#hud .hud-heading { flex-wrap:wrap; }
-.quick-flight :is(#hud,#touch,#minimap,#prompt) { display:none !important; }
+#hud:not(.hud-minimised) .hud-heading { flex-wrap:wrap; }
+#hud.hud-minimised #fly-now { position:absolute; top:calc(100% + 5px); left:0; }
+.quick-flight :is(#hud,#touch,#minimap,#prompt,#game-compass,#first-day) { display:none !important; }
 .quick-flight #narromine-flight-hud {
   top:max(8px,env(safe-area-inset-top)) !important;
   right:max(8px,env(safe-area-inset-right)) !important;
